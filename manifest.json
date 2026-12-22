@@ -1,0 +1,15 @@
+{
+  "name": "Rolmo — Your Music Player",
+  "short_name": "Rolmo",
+  "start_url": "/player",
+  "display": "standalone",
+  "background_color": "#050a07",
+  "theme_color": "#00e676",
+  "icons": [
+    {
+      "src": "/rolmo_logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

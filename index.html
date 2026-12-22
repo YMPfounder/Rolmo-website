@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="emerald" class="scroll-smooth">
+<head>
+    <meta name="google-site-verification" content="eFINBimRT9cysxLr5tPgE_FVK1yorNZNkpk-dix7XXw" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Rolmo — Don't roll in ads. Just roll in your music.</title>
+  <link rel="icon" type="image/png" href="/rolmo_logo.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <script src="/config.js"></script>
+  <meta name="description" content="Rolmo is a fast, lightweight, ad-free music player for Windows, Android, and Web. Bring your playlists, play local files, switch song versions, and listen without interruptions." />
+  <meta name="theme-color" content="#050a07" />
+
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            display: ['Outfit', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+       ROLMO 4-THEME SYSTEM (Smooth 0.7s CSS Custom Property Transitions)
+       ========================================================================= */
+    :root,
+    [data-theme="emerald"] {
+      --bg: #050a07;
+      --surface: #0a130e;
+      --surface2: #10211a;
+      --text: #eafff3;
+      --muted: #8fb3a0;
+      --line: #1c3328;
+      --accent: #00e676;
+      --accent2: #1ed760;
+      --on-accent: #03110a;
+      --accent-glow: rgba(0, 230, 118, 0.28);
+      --accent-soft: rgba(0, 230, 118, 0.12);
+      --rim: rgba(0, 230, 118, 0.26);
+      --ambient-1: rgba(0, 230, 118, 0.14);
+      --ambient-2: rgba(30, 215, 96, 0.08);
+      --pattern-color: rgba(0, 230, 118, 0.09);
+      color-scheme: dark;
+    }
+
+    [data-theme="purple"] {
+      --bg: #0d0a1a;
+      --surface: #151029;
+      --surface2: #1f173d;
+      --text: #f4f1ff;
+      --muted: #a79fc4;
+      --line: #2d2354;
+      --accent: #a78bfa;
+      --accent2: #7c3aed;
+      --on-accent: #0f0824;
+      --accent-glow: rgba(167, 139, 250, 0.30);
+      --accent-soft: rgba(167, 139, 250, 0.14);
+      --rim: rgba(167, 139, 250, 0.28);
+      --ambient-1: rgba(124, 58, 237, 0.20);
+      --ambient-2: rgba(167, 139, 250, 0.10);
+      --pattern-color: rgba(167, 139, 250, 0.09);
+      color-scheme: dark;
+    }
+
+    [data-theme="black"] {
+      --bg: #09090b;
+      --surface: #121215;
+      --surface2: #1c1c21;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --line: #27272a;
+      --accent: #f4f4f5;
+      --accent2: #a1a1aa;
+      --on-accent: #09090b;
+      --accent-glow: rgba(244, 244, 245, 0.20);
+      --accent-soft: rgba(244, 244, 245, 0.10);
+      --rim: rgba(244, 244, 245, 0.18);
+      --ambient-1: rgba(244, 244, 245, 0.08);
+      --ambient-2: rgba(161, 161, 170, 0.06);
+      --pattern-color: rgba(244, 244, 245, 0.06);
+      color-scheme: dark;
+    }
+
+    [data-theme="ocean"] {
+      --bg: #060d17;
+      --surface: #0b1626;
+      --surface2: #112238;
+      --text: #ecf7ff;
+      --muted: #8eb0cc;
+      --line: #1b3452;
+      --accent: #38bdf8;
+      --accent2: #0ea5e9;
+      --on-accent: #041322;
+      --accent-glow: rgba(56, 189, 248, 0.28);
+      --accent-soft: rgba(56, 189, 248, 0.13);
+      --rim: rgba(56, 189, 248, 0.26);
+      --ambient-1: rgba(14, 165, 233, 0.18);
+      --ambient-2: rgba(56, 189, 248, 0.09);
+      --pattern-color: rgba(56, 189, 248, 0.08);
+      color-scheme: dark;
+    }
+
+    html {
+      scroll-padding-top: 84px;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 1.2s ease-in-out, color 1.2s ease-in-out;
+    }
+
+    /* Subtle Tiled Music-Note & Waveform Background Pattern */
+    .music-pattern {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.75;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%23ffffff' stroke-opacity='0.055' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 52V22l22-4v30'/%3E%3Ccircle cx='24' cy='52' r='6'/%3E%3Ccircle cx='46' cy='48' r='6'/%3E%3Cpath d='M120 60v-8a20 20 0 0 1 40 0v8'/%3E%3Crect x='116' y='58' width='10' height='18' rx='4'/%3E%3Crect x='154' y='58' width='10' height='18' rx='4'/%3E%3Cpath d='M22 152l6-12 6 24 6-30 6 36 6-24 6 12'/%3E%3Cpath d='M144 132l22 13-22 13z'/%3E%3Ccircle cx='100' cy='106' r='3.5'/%3E%3Cpath d='M80 192c0-8 12-8 12 0 0 6-6 8-6 14'/%3E%3C/svg%3E");
+    }
+
+    /* Ambient Glow Layer */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 62% 40% at 50% -4%, var(--ambient-1), transparent 70%),
+        radial-gradient(ellipse 40% 35% at 88% 26%, var(--ambient-2), transparent 70%),
+        radial-gradient(ellipse 35% 30% at 10% 72%, var(--ambient-2), transparent 70%);
+      transition: background 1.2s ease-in-out;
+    }
+
+    /* Theme-aware Surface & Glass Cards */
+    .glass-card {
+      background: color-mix(in srgb, var(--surface) 82%, transparent);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: background-color 1.2s ease-in-out, border-color 1.2s ease-in-out, transform 0.2s ease, box-shadow 1.2s ease-in-out;
+    }
+
+    .glass-card:hover {
+      border-color: var(--accent);
+    }
+
+    .text-muted {
+      color: var(--muted);
+      transition: color 1.2s ease-in-out;
+    }
+
+    .accent-text {
+      color: var(--accent);
+      transition: color 1.2s ease-in-out;
+    }
+
+    .headline-gradient {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      transition: background 1.2s ease-in-out;
+    }
+
+    /* Primary & Glass Buttons */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: var(--on-accent);
+      box-shadow: 0 10px 28px -6px var(--accent-glow);
+      transition: transform 0.2s ease, box-shadow 1.2s ease-in-out, background 1.2s ease-in-out, color 1.2s ease-in-out;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px -6px var(--accent-glow);
+    }
+
+    .btn-glass {
+      background: color-mix(in srgb, var(--surface2) 72%, transparent);
+      border: 1px solid var(--line);
+      color: var(--text);
+      transition: transform 0.2s ease, border-color 1.2s ease-in-out, background-color 1.2s ease-in-out, color 1.2s ease-in-out;
+    }
+
+    .btn-glass:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    /* Floating App Window */
+    .app-window {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow:
+        0 30px 75px -18px rgba(0, 0, 0, 0.8),
+        0 0 48px -12px var(--rim);
+      transition: background-color 1.2s ease-in-out, border-color 1.2s ease-in-out, box-shadow 1.2s ease-in-out;
+    }
+
+    .app-sidebar {
+      background: var(--bg);
+      border-right: 1px solid var(--line);
+      transition: background-color 1.2s ease-in-out, border-color 1.2s ease-in-out;
+    }
+
+    .rolmo-logo-img {
+      border-radius: 9999px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      box-shadow: 0 0 16px -4px var(--accent-glow);
+      transition: border-color 1.2s ease-in-out, box-shadow 1.2s ease-in-out, transform 0.2s ease;
+    }
+
+    /* Subtle Tiled Music-Note & Waveform Background Pattern */
+    .music-pattern {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.75;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%23ffffff' stroke-opacity='0.055' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 52V22l22-4v30'/%3E%3Ccircle cx='24' cy='52' r='6'/%3E%3Ccircle cx='46' cy='48' r='6'/%3E%3Cpath d='M120 60v-8a20 20 0 0 1 40 0v8'/%3E%3Crect x='116' y='58' width='10' height='18' rx='4'/%3E%3Crect x='154' y='58' width='10' height='18' rx='4'/%3E%3Cpath d='M22 152l6-12 6 24 6-30 6 36 6-24 6 12'/%3E%3Cpath d='M144 132l22 13-22 13z'/%3E%3Ccircle cx='100' cy='106' r='3.5'/%3E%3Cpath d='M80 192c0-8 12-8 12 0 0 6-6 8-6 14'/%3E%3C/svg%3E");
+    }
+
+    /* Ambient Glow Layer */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 62% 40% at 50% -4%, var(--ambient-1), transparent 70%),
+        radial-gradient(ellipse 40% 35% at 88% 26%, var(--ambient-2), transparent 70%),
+        radial-gradient(ellipse 35% 30% at 10% 72%, var(--ambient-2), transparent 70%);
+      transition: background 0.7s ease;
+    }
+
+    /* Theme-aware Surface & Glass Cards */
+    .glass-card {
+      background: color-mix(in srgb, var(--surface) 82%, transparent);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: background-color 0.7s ease, border-color 0.35s ease, transform 0.2s ease, box-shadow 0.35s ease;
+    }
+
+    .glass-card:hover {
+      border-color: var(--accent);
+    }
+
+    .text-muted {
+      color: var(--muted);
+      transition: color 0.7s ease;
+    }
+
+    .accent-text {
+      color: var(--accent);
+      transition: color 0.7s ease;
+    }
+
+    .headline-gradient {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      transition: background 0.7s ease;
+    }
+
+    /* Primary & Glass Buttons */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: var(--on-accent);
+      box-shadow: 0 10px 28px -6px var(--accent-glow);
+      transition: transform 0.2s ease, box-shadow 0.35s ease, background 0.7s ease, color 0.7s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px -6px var(--accent-glow);
+    }
+
+    .btn-glass {
+      background: color-mix(in srgb, var(--surface2) 72%, transparent);
+      border: 1px solid var(--line);
+      color: var(--text);
+      transition: transform 0.2s ease, border-color 0.25s ease, background-color 0.7s ease, color 0.7s ease;
+    }
+
+    .btn-glass:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    /* Floating App Window */
+    .app-window {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow:
+        0 30px 75px -18px rgba(0, 0, 0, 0.8),
+        0 0 48px -12px var(--rim);
+      transition: background-color 0.7s ease, border-color 0.7s ease, box-shadow 0.7s ease;
+    }
+
+    .app-sidebar {
+      background: var(--bg);
+      border-right: 1px solid var(--line);
+      transition: background-color 0.7s ease, border-color 0.7s ease;
+    }
+
+    /* Equalizer Bars (Animate ONLY when playing) */
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 15px;
+    }
+
+    .eq-bar {
+      width: 3px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--accent);
+      transition: height 0.2s ease, background-color 0.7s ease;
+    }
+
+    .eq-bars.playing .eq-bar:nth-child(1) { animation: eqBounce 0.68s ease-in-out infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(2) { animation: eqBounce 0.50s ease-in-out 0.14s infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(3) { animation: eqBounce 0.82s ease-in-out 0.26s infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(4) { animation: eqBounce 0.58s ease-in-out 0.08s infinite alternate; }
+
+    @keyframes eqBounce {
+      0% { height: 4px; }
+      100% { height: 15px; }
+    }
+
+    /* Custom Range Slider */
+    .rolmo-range {
+      -webkit-appearance: none;
+      appearance: none;
+      background: var(--surface2);
+      border-radius: 999px;
+      height: 5px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .rolmo-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+      cursor: pointer;
+    }
+
+    /* FAQ Accordion */
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details[open] .faq-icon {
+      transform: rotate(45deg);
+      color: var(--accent);
+    }
+
+    /* Interleave Queue Pop Animation */
+    .queue-chip {
+      animation: chipIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes chipIn {
+      from { opacity: 0; transform: translateY(5px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Respect Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+    <link rel="canonical" href="https://rolmo.run.place/" />
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebSite","name":"Rolmo","url":"https://rolmo.run.place/"}
+    </script>
+</head>
+<body class="antialiased">
+  <!-- Background Layers -->
+  <div class="music-pattern" aria-hidden="true"></div>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- =========================================================================
+       1. STICKY HEADER & NAVIGATION
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 border-b backdrop-blur-xl transition-colors duration-[1200ms] ease-in-out"
+          style="background: color-mix(in srgb, var(--bg) 84%, transparent); border-color: var(--line);">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <!-- Official Rolmo Logo (Logo-Only Branding) -->
+      <a href="#top" aria-label="Rolmo home" class="group flex items-center focus:outline-none">
+        <img class="rolmo-logo-img h-11 w-11 group-hover:scale-105"
+             src="data:image/png;base64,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1FpzzoUQRNRut/f29iqVSrPZDMMQEYvF4vr6+urqai6XY4wZGBoVqbWO47jRaOzu7lYqlV6vJyyxtrq2cf064/zJ06fb29v981FrQjCxEQ0EruveunXr2rVrjLHd3d2dnZ1Go2FOHi4pJHJdd21tbX193bIs80O1Wo2I5ubK6+vXFhcXM5kM58JoYyIyFxYEweHh4d7eXq1W8zxvUPlOHEfIxtmXKI9TA0BIFtExAMGSWmmiUbOYSqU2Njbu3bt3//7969evc85935dSWpaVTqe11gcHB59//vkf//jHzz///OjoKJfL3blz5/3333/rrbeWl5cRMYoixhjn3CAxiqLNzc2PPvro97///aOHj1zXfeNnb/zqf/8qlUr98//5573dXa0UY4wzTlqaESJFBJTNZj/44INf/epXtm3/4Q9/+Nd//dfPPvus0+kMYI6IlmVdv379gw8+eP/9913X/eqrr/7jP/7j66+/ZozdvXv3ww8/fPXVV/P5Audcay1lrDVZlsU5b7fb33777aeffvr5558/fvzY9/0kWiCQrP7atwS2OOxKSseU9klFjkRJ53DTajlZNJR8Oo7jbrfb6XR839da27Zt2zZjTAiBiLZtX79+PZ1Ox3G8s7PT6XRu3rz585///P79+xsbG67r9no9IjJsQUrpuu7S0lKpVIrjuNls+r4fhuHS4tLdu3cLhcInn3zC+uWMplR3dLJblnXr1q133303lUrlcrlOp3NwcPD9998rpQbzb2Vl5d69e7/85S//7u/+TkoppXzw4EG1Wi0Wi++9994vfvGLpaWlWq3ebneEEJwzpbTjOKlUqlQqFYvFQqEgLKvb7W5tbRERMADORvjG2dcZEs30HAy5ZpMK3/O8zc1NpVS1Wl1ZWXFdd8CWpJTZbPbu3bt37tx5/fXXf/e73x0dHb3++uvvv//+4uLikydPNjc3K5VKt9s1CPJ9v1wu/+xnP9vY2Lh+/frbb7/dbrcfP34cxzER2bbNOR8q7mP22ehQwx1ffvnld9555/Hjx57nHR0dhWGotRZC3L59+x/+4R/u378/Pz9/eHgopUylUteuXbt169Y779y7cePm9vb2r3/96wcPHjiOa9uWlNK27VKpdOvWrTt37rz77ruxlI8ePtzb24vjGDAJNwIikZ7SlJdgEt1nyrBgfy2mHloF13VzuRwRbW5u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"
+             alt="Rolmo" width="44" height="44" />
+      </a>
+
+      <!-- Center Links -->
+      <nav aria-label="Main navigation" class="hidden items-center gap-1 md:flex">
+        <a href="#features" class="text-muted rounded-xl px-3.5 py-2 text-sm font-medium transition hover:text-white">Features</a>
+        <a href="#how" class="text-muted rounded-xl px-3.5 py-2 text-sm font-medium transition hover:text-white">How it works</a>
+        <a href="#download" class="text-muted rounded-xl px-3.5 py-2 text-sm font-medium transition hover:text-white">Download</a>
+        <a href="#faq" class="text-muted rounded-xl px-3.5 py-2 text-sm font-medium transition hover:text-white">FAQ</a>
+      </nav>
+
+      <!-- Right: Compact Live Theme Indicator + Open Web Player -->
+      <div class="flex items-center gap-2.5">
+        <button id="headerThemeIndicator" type="button" title="Jump to Theme Switcher"
+                class="hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition sm:inline-flex"
+                style="background: var(--surface2); border-color: var(--line); color: var(--text);">
+          <span class="h-2 w-2 rounded-full" style="background: var(--accent);"></span>
+          <span id="headerThemeName">Emerald</span>
+        </button>
+
+        <a id="navWebBtn" href="/player"
+           class="btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <span>Open Web Player</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10">
+    <!-- =========================================================================
+         2. HERO SECTION
+         ========================================================================= -->
+    <section class="mx-auto max-w-6xl px-4 pb-10 pt-12 text-center sm:px-6 sm:pt-18">
+      <!-- Pill Badge -->
+      <div class="mb-5 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold sm:text-sm"
+           style="background: var(--surface2); border-color: var(--line); color: var(--accent);">
+        <span class="h-2 w-2 rounded-full" style="background: var(--accent); box-shadow: 0 0 10px var(--accent);"></span>
+        <span>Free · Zero Ads · Account Optional</span>
+      </div>
+
+      <!-- Bold Headline -->
+      <h1 class="mx-auto max-w-4xl text-4xl font-extrabold leading-[1.06] tracking-tight sm:text-6xl lg:text-[66px]">
+        Don't roll in ads.<br />
+        <span class="headline-gradient">Just roll in your music.</span>
+      </h1>
+
+      <!-- Subheadline -->
+      <p class="text-muted mx-auto mt-5 max-w-2xl text-base leading-relaxed sm:text-lg">
+        Rolmo — your fast, lightweight music player for Windows, Android &amp; Web. Bring your playlists, play local files, and listen without interruptions.
+      </p>
+
+      <!-- 3 Clear CTAs -->
+      <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
+        <a id="heroWinBtn" href="#download"
+           class="btn-primary inline-flex w-full items-center justify-center gap-2.5 rounded-2xl px-6 py-3.5 text-base font-bold sm:w-auto">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3 5.5L10.5 4.5V11.5H3V5.5ZM11.5 4.3L21 3V11.5H11.5V4.3ZM3 12.5H10.5V19.5L3 18.5V12.5ZM11.5 12.5H21V21L11.5 19.7V12.5Z" />
+          </svg>
+          <span>Download for Windows</span>
+        </a>
+
+        <a id="heroApkBtn" href="#download"
+           class="btn-glass inline-flex w-full items-center justify-center gap-2.5 rounded-2xl px-6 py-3.5 text-base font-semibold sm:w-auto">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M7 9h10v8a1 1 0 0 1-1 1h-1v3h-2v-3h-2v3H9v-3H8a1 1 0 0 1-1-1V9zm-2 0v6H3V9h2zm16 0v6h-2V9h2zM8.5 3.5l1 1.7A5 5 0 0 1 12 5c.9 0 1.7.2 2.5.2l1-1.7.9.5-.9 1.5A4.5 4.5 0 0 1 17 8H7a4.5 4.5 0 0 1 1.5-2.5L7.6 4l.9-.5z" />
+          </svg>
+          <span>Download for Android</span>
+        </a>
+
+        <a id="heroWebBtn" href="/player"
+           class="btn-glass inline-flex w-full items-center justify-center gap-2.5 rounded-2xl px-6 py-3.5 text-base font-semibold sm:w-auto">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span>Launch Web Player</span>
+        </a>
+      </div>
+
+      <!-- Dynamic OS-Detection Trust Line -->
+      <p id="heroOsNote" class="text-muted mt-4 text-xs font-medium sm:text-sm">
+        Works on Windows 10/11, Android &amp; Web.
+      </p>
+
+      <!-- =========================================================================
+           LIVE THEME SWITCHER BAR (Directly Above App Preview)
+           ========================================================================= -->
+      <div id="themeBar" class="mx-auto mt-10 flex max-w-5xl flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-left"
+           style="background: color-mix(in srgb, var(--surface) 88%, transparent); border-color: var(--line);">
+        <div class="flex items-center gap-2 text-xs font-semibold">
+          <span class="accent-text">Live Rolmo Themes:</span>
+          <span class="text-muted hidden sm:inline">Pick a theme or replay the calm showcase</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-theme-pick="emerald" class="theme-pill inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition">
+            <span class="h-2.5 w-2.5 rounded-full bg-[#00e676]"></span> Emerald
+          </button>
+          <button type="button" data-theme-pick="purple" class="theme-pill inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition">
+            <span class="h-2.5 w-2.5 rounded-full bg-[#a78bfa]"></span> Dark Purple
+          </button>
+          <button type="button" data-theme-pick="black" class="theme-pill inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition">
+            <span class="h-2.5 w-2.5 rounded-full bg-[#f4f4f5]"></span> Matte Black
+          </button>
+          <button type="button" data-theme-pick="ocean" class="theme-pill inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition">
+            <span class="h-2.5 w-2.5 rounded-full bg-[#38bdf8]"></span> Midnight Ocean
+          </button>
+
+          <button id="btnAutoTheme" type="button"
+                  class="ml-1 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition"
+                  style="border-color: var(--line); background: var(--surface2);">
+            <span id="autoDot" class="h-2 w-2 rounded-full" style="background: var(--accent);"></span>
+            <span id="autoLabel">Auto preview: On</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- =========================================================================
+           3. INTERACTIVE FLOATING ROLMO APP PREVIEW
+           ========================================================================= -->
+      <div class="mx-auto mt-4 max-w-5xl text-left">
+        <div class="app-window overflow-hidden rounded-2xl sm:rounded-3xl">
+          <!-- Window Titlebar -->
+          <div class="flex items-center justify-between border-b px-4 py-2.5" style="border-color: var(--line);">
+            <div class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-full bg-white/20"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-white/20"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-white/20"></span>
+              <span class="text-muted ml-2 text-xs font-semibold">Desktop — Live Preview</span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-semibold">
+              <span class="hidden rounded-full px-2.5 py-0.5 sm:inline-block" style="background: var(--surface2); color: var(--accent);">~85 MB RAM</span>
+              <span id="versionStatusBadge" class="rounded-full px-2.5 py-0.5" style="background: var(--surface2); color: var(--text);">Mode: Normal</span>
+            </div>
+          </div>
+
+          <!-- App Body -->
+          <div class="grid grid-cols-1 md:grid-cols-[225px_1fr]">
+            <!-- Left Sidebar -->
+            <aside class="app-sidebar flex flex-col justify-between p-4">
+              <div>
+                <!-- Sidebar Official Logo (Logo-Only) -->
+                <div class="mb-3.5 flex items-center">
+                  <img class="rolmo-logo-img h-[34px] w-[34px]"
+                       src="data:image/png;base64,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1FpzzoUQRNRut/f29iqVSrPZDMMQEYvF4vr6+urqai6XY4wZGBoVqbWO47jRaOzu7lYqlV6vJyyxtrq2cf064/zJ06fb29v981FrQjCxEQ0EruveunXr2rVrjLHd3d2dnZ1Go2FOHi4pJHJdd21tbX193bIs80O1Wo2I5ubK6+vXFhcXM5kM58JoYyIyFxYEweHh4d7eXq1W8zxvUPlOHEfIxtmXKI9TA0BIFtExAMGSWmmiUbOYSqU2Njbu3bt3//7969evc85935dSWpaVTqe11gcHB59//vkf//jHzz///OjoKJfL3blz5/3333/rrbeWl5cRMYoixhjn3CAxiqLNzc2PPvro97///aOHj1zXfeNnb/zqf/8qlUr98//5573dXa0UY4wzTlqaESJFBJTNZj/44INf/epXtm3/4Q9/+Nd//dfPPvus0+kMYI6IlmVdv379gw8+eP/9913X/eqrr/7jP/7j66+/ZozdvXv3ww8/fPXVV/P5Audcay1lrDVZlsU5b7fb33777aeffvr5558/fvzY9/0kWiCQrP7atwS2OOxKSseU9klFjkRJ53DTajlZNJR8Oo7jbrfb6XR839da27Zt2zZjTAiBiLZtX79+PZ1Ox3G8s7PT6XRu3rz585///P79+xsbG67r9no9IjJsQUrpuu7S0lKpVIrjuNls+r4fhuHS4tLdu3cLhcInn3zC+uWMplR3dLJblnXr1q133303lUrlcrlOp3NwcPD9998rpQbzb2Vl5d69e7/85S//7u/+TkoppXzw4EG1Wi0Wi++9994vfvGLpaWlWq3ebneEEJwzpbTjOKlUqlQqFYvFQqEgLKvb7W5tbRERMADORvjG2dcZEs30HAy5ZpMK3/O8zc1NpVS1Wl1ZWXFdd8CWpJTZbPbu3bt37tx5/fXXf/e73x0dHb3++uvvv//+4uLikydPNjc3K5VKt9s1CPJ9v1wu/+xnP9vY2Lh+/frbb7/dbrcfP34cxzER2bbNOR8q7mP22ehQwx1ffvnld9555/Hjx57nHR0dhWGotRZC3L59+x/+4R/u378/Pz9/eHgopUylUteuXbt169Y779y7cePm9vb2r3/96wcPHjiOa9uWlNK27VKpdOvWrTt37rz77ruxlI8ePtzb24vjGDAJNwIikZ7SlJdgEt1nyrBgfy2mHloF13VzuRwRbW5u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"
+                       alt="Rolmo" width="34" height="34" />
+                </div>
+
+                <!-- Live Search Input -->
+                <div class="relative mb-3.5">
+                  <svg class="text-muted pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.3-4.3"></path>
+                  </svg>
+                  <input id="appSearchInput" type="text" placeholder="Search songs or artists..."
+                         class="w-full rounded-xl border py-2 pl-9 pr-3 text-xs focus:outline-none"
+                         style="background: var(--surface); border-color: var(--line); color: var(--text);" />
+                </div>
+
+                <!-- Sidebar Nav -->
+                <div class="space-y-1 text-xs">
+                  <div class="flex items-center gap-2.5 rounded-xl px-3 py-2 font-semibold" style="background: var(--surface2); color: var(--accent);">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+                    Home
+                  </div>
+                  <div class="text-muted flex items-center justify-between rounded-xl px-3 py-2 font-medium">
+                    <span class="flex items-center gap-2.5">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                      Playlists
+                    </span>
+                    <span class="text-[11px] opacity-70">4</span>
+                  </div>
+                  <div class="text-muted flex items-center justify-between rounded-xl px-3 py-2 font-medium">
+                    <span class="flex items-center gap-2.5">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                      Local Files
+                    </span>
+                    <span class="rounded-full px-2 py-0.5 text-[10px] font-bold" style="background: var(--accent-soft); color: var(--accent);">Local Tracks</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sidebar Hint -->
+              <div class="text-muted mt-4 hidden rounded-xl border p-2.5 text-[11px] leading-relaxed md:block"
+                   style="border-color: var(--line); background: var(--surface);">
+                Switch between <strong style="color: var(--text);">Normal</strong>, <strong style="color: var(--text);">Slowed + Reverb</strong>, or <strong style="color: var(--text);">Video</strong> right inside the player.
+              </div>
+            </aside>
+
+            <!-- Main Tracklist Area -->
+            <div class="p-4 sm:p-5">
+              <!-- Top Bar: Heading + Song Version Switcher Pills -->
+              <div class="mb-4 flex flex-wrap items-center justify-between gap-2.5">
+                <div>
+                  <h2 class="text-sm font-bold">Your Library</h2>
+                  <p class="text-muted text-[11px]">Click any track to play • Filter with Search</p>
+                </div>
+
+                <!-- Song Version Switcher -->
+                <div class="inline-flex items-center gap-1 rounded-full border p-1 text-[11px] font-semibold"
+                     style="background: var(--bg); border-color: var(--line);" role="group" aria-label="Song version switcher">
+                  <button type="button" data-version-mode="Normal" class="ver-pill rounded-full px-3 py-1 transition">Normal</button>
+                  <button type="button" data-version-mode="Slowed + Reverb" class="ver-pill rounded-full px-3 py-1 transition">Slowed + Reverb</button>
+                  <button type="button" data-version-mode="Video" class="ver-pill rounded-full px-3 py-1 transition">Video</button>
+                </div>
+              </div>
+
+              <!-- 5 Original Tracks List -->
+              <div class="overflow-hidden rounded-xl border" style="border-color: var(--line); background: color-mix(in srgb, var(--bg) 55%, transparent);">
+                <div id="trackListContainer" class="divide-y" style="border-color: var(--line);">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Player Bar -->
+          <div class="flex flex-col gap-3 border-t px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+               style="border-color: var(--line); background: color-mix(in srgb, var(--bg) 80%, transparent);">
+            <!-- Active Track Info + Equalizer -->
+            <div class="flex items-center gap-3 sm:w-56">
+              <div id="playerThumb" class="h-10 w-10 shrink-0 overflow-hidden rounded-lg border" style="border-color: var(--line);"></div>
+              <div class="min-w-0 flex-1">
+                <div id="playerTitle" class="truncate text-xs font-bold">Midnight Drive</div>
+                <div id="playerArtist" class="text-muted truncate text-[11px]">Neon Pulse</div>
+              </div>
+              <div id="eqVisualizer" class="eq-bars" aria-hidden="true">
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+              </div>
+            </div>
+
+            <!-- Playback Controls + Seekable Progress Bar -->
+            <div class="flex flex-1 flex-col items-center gap-1.5">
+              <div class="flex items-center gap-3.5">
+                <!-- Shuffle Button (Off -> Normal -> Interleave) -->
+                <button id="btnShuffle" type="button" title="Cycle Shuffle: Off / Normal / Interleave"
+                        class="text-muted inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition hover:bg-white/5">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="16 3 21 3 21 8"></polyline>
+                    <line x1="4" y1="20" x2="21" y2="3"></line>
+                    <polyline points="21 16 21 21 16 21"></polyline>
+                    <line x1="15" y1="15" x2="21" y2="21"></line>
+                    <line x1="4" y1="4" x2="9" y2="9"></line>
+                  </svg>
+                  <span id="shuffleLabel">Off</span>
+                </button>
+
+                <!-- Previous -->
+                <button id="btnPrev" type="button" title="Previous track" class="rounded-lg p-1.5 transition hover:bg-white/10">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" /></svg>
+                </button>
+
+                <!-- Play / Pause -->
+                <button id="btnPlayPause" type="button" title="Play / Pause"
+                        class="btn-primary flex h-9 w-9 items-center justify-center rounded-full">
+                  <svg id="iconPlay" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="ml-0.5"><path d="M8 5v14l11-7z" /></svg>
+                  <svg id="iconPause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="hidden"><path d="M6 5h4v14H6zm8 0h4v14h-4z" /></svg>
+                </button>
+
+                <!-- Next -->
+                <button id="btnNext" type="button" title="Next track" class="rounded-lg p-1.5 transition hover:bg-white/10">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18V6l8.5 6z" /></svg>
+                </button>
+              </div>
+
+              <!-- Seekable Progress Bar -->
+              <div class="text-muted flex w-full max-w-md items-center gap-2 text-[11px] font-medium">
+                <span id="curTimeEl" class="w-9 text-right tabular-nums">0:00</span>
+                <input id="progressSlider" type="range" min="0" max="222" value="0" class="rolmo-range flex-1" aria-label="Seek track progress" />
+                <span id="totTimeEl" class="w-9 tabular-nums">3:42</span>
+              </div>
+            </div>
+
+            <!-- Right Spacer / Queue Hint -->
+            <div class="hidden items-center justify-end gap-2 sm:flex sm:w-40">
+              <span class="text-muted rounded-lg border px-2.5 py-1 text-[11px] font-medium" style="border-color: var(--line);">
+                Zero Ads
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         4. FEATURES SECTION (#features)
+         ========================================================================= -->
+    <section id="features" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
+      <div class="mb-10 text-center">
+        <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Everything you need, nothing you don't</h2>
+        <p class="text-muted mx-auto mt-2.5 max-w-xl text-sm sm:text-base">
+          Designed for speed, low memory usage, and total control over your music library.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- 1. Zero Ads & Low RAM -->
+        <article class="glass-card rounded-2xl p-6">
+          <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl" style="background: var(--surface2); color: var(--accent);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          </div>
+          <h3 class="text-lg font-bold">Zero Ads &amp; Low RAM</h3>
+          <p class="text-muted mt-1.5 text-sm leading-relaxed">Fast startup and lightweight performance while gaming or studying, with no monthly bills.</p>
+        </article>
+
+        <!-- 2. Easy Playlist Import -->
+        <article class="glass-card rounded-2xl p-6">
+          <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl" style="background: var(--surface2); color: var(--accent);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"></path></svg>
+          </div>
+          <h3 class="text-lg font-bold">Easy Playlist Import</h3>
+          <p class="text-muted mt-1.5 text-sm leading-relaxed">Paste your playlist link and bring your entire library over in one go.</p>
+        </article>
+
+        <!-- 3. Real Shuffle & Interleave -->
+        <article class="glass-card rounded-2xl p-6">
+          <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl" style="background: var(--surface2); color: var(--accent);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+          </div>
+          <h3 class="text-lg font-bold">Real Shuffle &amp; Interleave</h3>
+          <p class="text-muted mt-1.5 text-sm leading-relaxed">Normal shuffle, Interleave shuffle across playlists without repeats, and unlimited skips.</p>
+        </article>
+
+        <!-- 4. Your Local Files -->
+        <article class="glass-card rounded-2xl p-6">
+          <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl" style="background: var(--surface2); color: var(--accent);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+          </div>
+          <h3 class="text-lg font-bold">Your Local Files</h3>
+          <p class="text-muted mt-1.5 text-sm leading-relaxed">Add music straight from your own folders and play it seamlessly alongside your playlists.</p>
+        </article>
+
+        <!-- 5. Switch Song Versions -->
+        <article class="glass-card rounded-2xl p-6">
+          <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl" style="background: var(--surface2); color: var(--accent);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h6"></path></svg>
+          </div>
+          <h3 class="text-lg font-bold">Switch Song Versions</h3>
+          <p class="text-muted mt-1.5 text-sm leading-relaxed">Toggle between Normal audio, Slowed + Reverb, or Video mode without leaving the player.</p>
+        </article>
+
+        <!-- 6. Account Is Optional -->
+        <article class="glass-card rounded-2xl p-6">
+          <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl" style="background: var(--surface2); color: var(--accent);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+          </div>
+          <h3 class="text-lg font-bold">Account Is Optional</h3>
+          <p class="text-muted mt-1.5 text-sm leading-relaxed">Install and start listening immediately, or sign in later to sync across devices.</p>
+        </article>
+      </div>
+
+      <!-- =========================================================================
+           INTERACTIVE INTERLEAVE SHUFFLE MINI-DEMO
+           ========================================================================= -->
+      <div class="glass-card mt-8 rounded-3xl p-5 sm:p-7">
+        <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+          <div>
+            <span class="accent-text text-xs font-bold uppercase tracking-wider">Smart Queue Demo</span>
+            <h3 class="mt-1 text-xl font-bold">See Interleave Shuffle in Action</h3>
+            <p class="text-muted mt-1 text-sm">Alternates Playlist A and Playlist B cleanly (<strong style="color: var(--text);">A → B → A → B</strong>) with zero quick repeats.</p>
+          </div>
+          <button id="btnTryInterleave" type="button" class="btn-primary shrink-0 rounded-xl px-5 py-2.5 text-sm font-bold">
+            Try Interleave Shuffle
+          </button>
+        </div>
+
+        <div id="interleaveOutput" class="mt-5 flex flex-wrap items-center gap-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         5. START IN THREE STEPS (#how)
+         ========================================================================= -->
+    <section id="how" class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-18">
+      <div class="mb-10 text-center">
+        <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Start in three steps</h2>
+        <p class="text-muted mt-2 text-sm sm:text-base">Ready to play in under two minutes.</p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="glass-card rounded-2xl p-6">
+          <div class="mb-4 flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold"
+               style="background: linear-gradient(135deg, var(--accent), var(--accent2)); color: var(--on-accent);">1</div>
+          <h3 class="text-lg font-bold">Download &amp; Install</h3>
+          <p class="text-muted mt-1.5 text-sm leading-relaxed">Pick Windows or Android below, or launch straight in your browser.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6">
+          <div class="mb-4 flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold"
+               style="background: linear-gradient(135deg, var(--accent), var(--accent2)); color: var(--on-accent);">2</div>
+          <h3 class="text-lg font-bold">Import Playlists or Local Files</h3>
+          <p class="text-muted mt-1.5 text-sm leading-relaxed">Paste a playlist link or add your own local music folders.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6">
+          <div class="mb-4 flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold"
+               style="background: linear-gradient(135deg, var(--accent), var(--accent2)); color: var(--on-accent);">3</div>
+          <h3 class="text-lg font-bold">Press Play</h3>
+          <p class="text-muted mt-1.5 text-sm leading-relaxed">Shuffle, queue, and enjoy. Use the <strong style="color: var(--text);">"Wrong song?"</strong> button anytime to pick a better match.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         6. DOWNLOAD SECTION (#download)
+         ========================================================================= -->
+    <section id="download" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-22">
+      <div class="mb-10 text-center">
+        <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Download Rolmo</h2>
+        <p id="dlOsSubtitle" class="text-muted mt-2 text-sm sm:text-base">Free for everyone. Choose your device.</p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <!-- Windows Card -->
+        <div id="cardWin" class="glass-card flex flex-col justify-between rounded-3xl p-7">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="flex h-11 w-11 items-center justify-center rounded-xl" style="background: var(--surface2); color: var(--accent);">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5L10.5 4.5V11.5H3V5.5ZM11.5 4.3L21 3V11.5H11.5V4.3ZM3 12.5H10.5V19.5L3 18.5V12.5ZM11.5 12.5H21V21L11.5 19.7V12.5Z" /></svg>
+                </span>
+                <div>
+                  <h3 class="text-2xl font-bold">Windows</h3>
+                  <p class="text-muted text-xs">Windows 10 / 11 (64-bit)</p>
+                </div>
+              </div>
+              <span id="recBadgeWin" class="hidden rounded-full px-3 py-1 text-[11px] font-bold" style="background: var(--accent); color: var(--on-accent);">Recommended for your device</span>
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-2 text-xs">
+              <span class="text-muted rounded-full px-3 py-1" style="background: var(--surface2);" data-ver-text>Version 1.0</span>
+              <span class="text-muted rounded-full px-3 py-1" style="background: var(--surface2);">Setup .exe</span>
+            </div>
+
+            <ol class="text-muted mt-5 list-decimal space-y-2 pl-5 text-sm leading-relaxed">
+              <li>Open the downloaded <strong style="color: var(--text);">Setup (.exe)</strong> file.</li>
+              <li>If Windows shows <em>"Windows protected your PC"</em>, click <strong style="color: var(--text);">More info</strong>, then <strong style="color: var(--text);">Run anyway</strong>.</li>
+              <li>Finish the install and open Rolmo.</li>
+            </ol>
+          </div>
+
+          <a id="dlWinBtn" href="#download" class="btn-primary mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-base font-bold">
+            Download Setup (.exe)
+          </a>
+        </div>
+
+        <!-- Android Card -->
+        <div id="cardAndroid" class="glass-card flex flex-col justify-between rounded-3xl p-7">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="flex h-11 w-11 items-center justify-center rounded-xl" style="background: var(--surface2); color: var(--accent);">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 9h10v8a1 1 0 0 1-1 1h-1v3h-2v-3h-2v3H9v-3H8a1 1 0 0 1-1-1V9zm-2 0v6H3V9h2zm16 0v6h-2V9h2zM8.5 3.5l1 1.7A5 5 0 0 1 12 5c.9 0 1.7.2 2.5.2l1-1.7.9.5-.9 1.5A4.5 4.5 0 0 1 17 8H7a4.5 4.5 0 0 1 1.5-2.5L7.6 4l.9-.5z" /></svg>
+                </span>
+                <div>
+                  <h3 class="text-2xl font-bold">Android</h3>
+                  <p class="text-muted text-xs">Android 8.0+</p>
+                </div>
+              </div>
+              <span id="recBadgeAndroid" class="hidden rounded-full px-3 py-1 text-[11px] font-bold" style="background: var(--accent); color: var(--on-accent);">Recommended for your device</span>
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-2 text-xs">
+              <span class="text-muted rounded-full px-3 py-1" style="background: var(--surface2);" data-ver-text>Version 1.0</span>
+              <span class="text-muted rounded-full px-3 py-1" style="background: var(--surface2);">APK file</span>
+            </div>
+
+            <ol class="text-muted mt-5 list-decimal space-y-2 pl-5 text-sm leading-relaxed">
+              <li>Open the downloaded <strong style="color: var(--text);">APK</strong> file on your phone.</li>
+              <li>If asked, allow <strong style="color: var(--text);">Install from this source</strong> for your browser.</li>
+              <li>Tap <strong style="color: var(--text);">Install</strong>, then open Rolmo.</li>
+            </ol>
+          </div>
+
+          <a id="dlApkBtn" href="#download" class="btn-glass mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-base font-bold">
+            Download APK
+          </a>
+        </div>
+      </div>
+
+      <!-- Instant Web Player Strip -->
+      <div class="glass-card mt-6 flex flex-col items-center justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:px-7">
+        <div>
+          <h3 class="text-base font-bold">Want to try Rolmo without installing?</h3>
+          <p class="text-muted text-sm">Launch the full Web Player instantly in Chrome, Edge, or Safari.</p>
+        </div>
+        <a id="stripWebBtn" href="/player"
+           class="btn-glass shrink-0 rounded-xl px-5 py-2.5 text-sm font-bold">
+          Launch Web Player →
+        </a>
+      </div>
+
+      <!-- Reassuring Non-Store Note -->
+      <p class="text-muted mt-4 text-center text-xs leading-relaxed">
+        Rolmo is distributed directly from our website rather than the Microsoft Store or Play Store, so your device may show a standard safety prompt. That is completely normal for direct indie downloads.
+      </p>
+    </section>
+
+    <!-- =========================================================================
+         7. FAQ SECTION (#faq)
+         ========================================================================= -->
+    <section id="faq" class="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
+      <div class="mb-9 text-center">
+        <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Questions</h2>
+        <p class="text-muted mt-2 text-sm sm:text-base">Short, honest answers.</p>
+      </div>
+
+      <div class="space-y-3">
+        <details class="glass-card rounded-2xl px-6 py-4">
+          <summary class="flex cursor-pointer items-center justify-between gap-4 text-base font-bold">
+            <span>Is Rolmo really free?</span>
+            <span class="faq-icon text-muted text-xl font-light transition-transform duration-200">+</span>
+          </summary>
+          <p class="text-muted mt-3 text-sm leading-relaxed">Yes. Rolmo is free to use on Windows, Android, and Web with zero mid-song ads and no subscription wall for core playback.</p>
+        </details>
+
+        <details class="glass-card rounded-2xl px-6 py-4">
+          <summary class="flex cursor-pointer items-center justify-between gap-4 text-base font-bold">
+            <span>Do I need an account?</span>
+            <span class="faq-icon text-muted text-xl font-light transition-transform duration-200">+</span>
+          </summary>
+          <p class="text-muted mt-3 text-sm leading-relaxed">No. You can install, import playlists, and listen right away without signing up. Creating an account is optional if you want to sync playlists and settings across devices.</p>
+        </details>
+
+        <details class="glass-card rounded-2xl px-6 py-4">
+          <summary class="flex cursor-pointer items-center justify-between gap-4 text-base font-bold">
+            <span>How do I import my playlists?</span>
+            <span class="faq-icon text-muted text-xl font-light transition-transform duration-200">+</span>
+          </summary>
+          <p class="text-muted mt-3 text-sm leading-relaxed">Copy your playlist link and paste it into Rolmo's <strong style="color: var(--text);">Import Music</strong> section. Rolmo brings your tracks over in one go.</p>
+        </details>
+
+        <details class="glass-card rounded-2xl px-6 py-4">
+          <summary class="flex cursor-pointer items-center justify-between gap-4 text-base font-bold">
+            <span>Can I play my own local music files?</span>
+            <span class="faq-icon text-muted text-xl font-light transition-transform duration-200">+</span>
+          </summary>
+          <p class="text-muted mt-3 text-sm leading-relaxed">Yes. Add songs directly from your own folders in the <strong style="color: var(--text);">Local Files</strong> tab and play them seamlessly alongside your playlists.</p>
+        </details>
+
+        <details class="glass-card rounded-2xl px-6 py-4">
+          <summary class="flex cursor-pointer items-center justify-between gap-4 text-base font-bold">
+            <span>The wrong song is playing — what do I do?</span>
+            <span class="faq-icon text-muted text-xl font-light transition-transform duration-200">+</span>
+          </summary>
+          <p class="text-muted mt-3 text-sm leading-relaxed">Tap the <strong style="color: var(--text);">"Wrong song?"</strong> button inside the player to pick the exact version you want. Rolmo remembers your choice.</p>
+        </details>
+
+        <details class="glass-card rounded-2xl px-6 py-4">
+          <summary class="flex cursor-pointer items-center justify-between gap-4 text-base font-bold">
+            <span>Is Rolmo lightweight for gaming or studying?</span>
+            <span class="faq-icon text-muted text-xl font-light transition-transform duration-200">+</span>
+          </summary>
+          <p class="text-muted mt-3 text-sm leading-relaxed">Yes. Rolmo avoids heavy ad engines and bloated video sidebars, keeping RAM usage low and startup fast so your PC stays smooth while you game or study.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       8. FOOTER & PRIVACY / TERMS MODALS
+       ========================================================================= -->
+  <footer class="relative z-10 border-t py-8" style="border-color: var(--line);">
+    <div class="text-muted mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-xs sm:flex-row sm:px-6">
+      <div class="flex items-center gap-3">
+        <a href="#top" aria-label="Rolmo home" class="inline-flex items-center focus:outline-none">
+          <img class="rolmo-logo-img h-9 w-9"
+               src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2BqGFAAApJklEQVR42u19+Y9cRZbuORFxl9yX2he7bGygwdA0BmHTg3gz0NK0NHr9n8774WmkVs9IM+qFftBMAw30AMZbrVlL7stdI+K8H+LmWpm1uco0o7myyrnczLz3xBfnfGeJEwjmQJh24NSHI0/xTG/h+Huj5yPO+sFzHzT6mKa9RcPHNP4ZmnHy9LemPDnhNXMw+J/juRziJCzjtFGaBViawOZUsJ8L0TQT43Qh/NOxD03e2sjzwe0gTZ45eb907K2pgj71OOPt4PgDnK1wEE7TSLP10g974LMgeuo34QwIT8XjCbDF2TCf+Nop+D1V0DRTEniKxjwG7xPQfuzFyY/idFyPvyYuf7Tx/GDHqYYXz4QsgjMLF6YrgTOYssvQ0Vc6y/CEMegDFvHYCWdTGhNQGtCJIa+gU76Hnp/WESfN06m3PcUYTpxw2lujj9n4zx0/4ezWjfpixXHLfG7FSjPnv/naCfOIMxTI+CQTlwZYPNtbBr9GVyAAEdDg7yTLPcelIACZYUNAAIbJK+ab9DOgly4N0ed0OqYA9kRE48gUHpzP+mcQgSJQOpG17sv9HHLujxwiMATGgBtBIyCANgNAfXH3x5hOleBs3T+K64kJMBvX4grV0kD0rD9WBmWahhDWGhQkgtaUCPoCP5RIGYFBMlRG0ITJ7yajCwAI+jnq5ukOy1RfeYKozVLBw8cISMPPGhGYQ/fxqyiB7ajQgS44TwfKRxOghniA6L70LQRgyWXQCBgntPkUkjdbj0z1aGb7MuLSwDuhiEetnFGR2uBXQ6xB6cu3+DQyTqqvrBgDgYAMmJlYOKLQ+srkubARcZJXclwRz9LOQ8JAfS3ch48iUAq0TsBrQP185q5RTTEmSGcInA3/mjMUncZwTvPcp1KRY/pdPBN+cfwpA6D+nKU+spSGWIHSF9S/zy5rM7rGVHACwQABgCVajvWVCV0ttMXFVcToKwm1QOAIDEEDKA1SgzIQVlMmKV7VJB3Rv+OvaAJSidyZBo4gOAgEMuSEpjiKl3eRMxyWWewNJ17EEUFDgmVEIA2xhlCeZOLo6rE89UUz/ABgISAC54DQt97PrEAmfNELxjpwmuqY8KE1gVQQa4j1D8Kizmo2AUACMAWk+7IemWU0PifwEsCBwE9wOo67HgMUjyN6TMoKFPztSnn0MA6kxcDiINh4wKRPOs2oDMjo8BwaGzY69ngc+s9A71hf0NSnE1JDrED+GEQ8QMaA5REBZwAAjE1GRC/TBZ+MqMEklkcdlkSjsaGtkASxAkWg4Md3KALSoAAsAM6AGaXBAPSU+C2OE3aaMOvHvHN6FtaBOML5++pC0o9DXcyCNmkASrgH75M/mBaoeyYX/HRqgZMuNQIoAqlB6h+3lAeqVlKCUILEqSHs0/AzEhKa4oKfO6iEMEbmEqUsQdL54m1/u7IGkHrIoDkbzz5P4+Znpmpimrd9HODjTM4oKUPjpIb/FkIeUdl6eO9sMLNn5ydPpX6nsA6cKujBLOs71v/NpJzEZ3TySHDgOFNtnOfexZnUxXEzHSuQemb060qPZLIl0W2CZ4ivniRrAtSACIyNhJxwRvDoXPRuCoRHAvZjNEOD+oGkPLzhUecNL9+jN6kfY/nFCLsdWj6afmF0jKbg2aN3gyyc0iAVSP1D8mUCAKLJbBFefmwwCY0hIAOL9VngCVGrM9K7CQ434aQYs6AIIpUEZf5mjv5kQ7p08qMISAECCAaMjUc/pnI+Or8xHHO1TSCxH/n8YeXMEC0uHItbAgiiINB+TFfHLxNVSUNp0EUUFQfBJ4E8Gi0y8WVCUBoiDbG6KtWMiIgMk/8AR0OCMIxdcWRZO7VUKG4szt1czSwWItSx54MiQGCcAQAyRMAzlIWcR1kNsr0MJ2OlE1VBiMdYBAJgP2oF40UXYzl8BgQQK4jlVSsNQhzCZQSkiJhcv0B3pbB4Z2Pp9ZuFm0vOXE5kHHIFcNIApDUpfbnBoCGuEYDzJNh5EURbbCR8Me2fyc8b1nyVjG0GuUSjLRCBCMDhhZdWb/+vn668eRuKKUqJubWF1RtrTjbdC8Ko24NQD7E1gDZezpwDjv3YHox7FlNDzWN/xSnBIzOYzyHjZzNmW+hyFBwAKJY6lBRKUOOxBFeklorzL64Vby51d/aDts5lc/PLi5ZtdaIwRi0PWtSNdBCbBBWd37M4CdRKA2NJfHjqkoCLOCxG0KSTEOhlxYxwWtCAI8+ncmvzhevzbjmntPYOm+3tQ2+3oXsRaMPmEGyGOcfKu8yxldJh12/uHgZx1c/luWBLL66m5jLtnWpnq+rtN1XToz66ERAY0HlroI5r6lgDKLBZUrlA56J3MMPPHpRUmTTr5QbnyIyiSU4DupazkC++uLL86kZupSyVamweEIPYj0KpQMnkjlKc51x0hO/7UMXwsNV6dLCzdbgjnOWbK0svra68uOYWUjzt8JTj7TfiepdCeWnRGOPCMASNwFlC3KemdEc9qb7/Ik6XiL5UKSdZUBwAAjlzypnMcskqpiVSEEZKK7KZVc44C3nlRTLoJUZYcHQsZCwOY+wGshtGTS/arkWhxJ7PgTJrcwSQXSllCtlofb6zV29XauFhm3pyYFT7V3EhTWjCIJoBnTs2LSaDztj3A81wqctwAkfCszj2cwQEzOKp+UJ6saAQDrb26ckeIXHBwBap5YJs+6ruk1LGujHGkCckEBA544wLHQTdR4eb7cBdLqWX8vm1+eLaPFufzywX2UO3xpmsNMGT5gtAU6KILoZzU3imKdHUbEYlH4246TMdFux7KElVEV2CohjOP5qkboLb+ZRVSIdKNio1v9ZGhrnFQm657JZzQb7tc4Q4yVIjjuk4wblliVij6kVet+pVO2G9jJEWCty5rDufX3JEeq7Q3a56OzW/3tHdYOAHIF7ImaR+VZAp5jvzx8V4IIn6lBuTWOhlaWeGSbzR5GWIABCNlRMMXAvTFkYAiFoqRCAgkbKZy3jGAYtDIBNPhBuiZ3AAQKQVkUqAg14cHLSqvbC9deRem5u/vVpeX1jcWPVud46+3d79+rG3eQA9beCGDAkQ1DlJCREoBTEC9CsogWaCemRCixnEru/pX4qHwhFTllVK2bm0cCySSraDsNWT7RAIwGYgGHOsVMouLJU5olbSLWWtrAuS0BbGpRoGEhGHlW5EBEQs0b4IqDuB3/T8vUa71kJFaddJry9l5wvxC3EgY56yVb0nu0Hc9nWoLqg9DEEwjh6em3XQ0D0ZVBtpfXG9gTgoEsOUsJdz2Y2F4rWlfLnAY2ptHx1+u9kKDyFSYHG0uOVaqWI2k03nFvJBEPCMZRdSqhsyi6MtJhxahSSGuWhTfK4JEZAo1mZ2U63X/HaHvKixXk3P562Mu3B7fe7aUtzsNrYOjr7biStt0ICIjKPWRACn18APVhHofhoX+z73rOWIkKQQxWwn7VJUM6HFncVcemMhdX3eXSlmFsoOs5gt/K7ntXtxq0uCaSRmi3Q5JxZ4ZrnY8z1FWnAWBpIsTq4gYYwoUZKpJt3PeyJDbnO0BHct0BR3AwolIICkYKcRVtu1R3vZ9fn5Wyula0vZxbIs5yBtKQvb6YPoqKP9WCchqWfwyM5gWcV4wQaOUTp9viUOOEqgEEFrAuJZJ7+xkLu9rARvHjX9XpQtZJjAzFKp0PZayGLOJJDmgA7njm253E6hiiWPKeYcUxbkbWgKkIQMKVkUQdoIBxE54yknncukS1kZxM3to9jU/GkCAOpJ6bfbkYIgilqeu1hkedcpZW79/LXw5Y3trx4dfvkUauG5rXpSf6wTj3xQPTu9No9mIDpZV3Le8SUCTKw4DvAMPOvkri8Ury21G53abi0Mj9KlTKmQz+TThbXFMIpjGWoOGiGWijBSpJXWWmmKFCI6xUxquRi0Q6r3SCYOKg30BiJwFK6dXSjml+eCjt85ake6OyAoiVJt+a1e2K00WDFtrxZXX7ux9vqL9rWlCKnZ6sZwBBGg1Do8jwNsKBnqM+ppMTYCbGBYz082aIS10TCWTWnLLmZzC0V0RavZ9g/r3Z5nCZEqOPZcRnSyzAd0LCBQUUyxklLGcRQFofYkV1BcKDkKD+tB56ADMlBSGWeahrwMUTCecuxcWhGh1Q/P95UNEUFMFGvpS2j3Ij+sC2vfcgur5fRiYeP+K+HGsnfY9vdb4VFL9qKzIkz3c118UMF0RkEPzlYAii7iEA4WVRAAR7AYFFyxUEBHgMWzq+VlC9im0zloKq1jpkVO2Cu5TCicQgo0xZ0QNMkwDMPQ84M4iLLZ7NLiwnw6Rwe93lZVhz5wJMaIjXm7hEBIipGGEYeYiEZJsqk8kgR1r/H1lrffLLywtPSTa2u31+nGam37sPpgV4PWqqW9+JgnPcNtUXq4QsnQh9n+mpipBs4iZRwspUCWtqxCyilkrKyDjBFHlrLEYsFdyJMj2p1uLl+ee2GFBIt9qTqBQm1n0zm37EglHEtL7TW6OohlGOk4CsMwVNKxbMu2yoUS3LkRh0GrWlOlDAg0NnD0MjSCJq2T1W7HE7kDwgvgS+V1vWo3aHR5IHmknaW8Xc5m1sthL5B+THGXYnUmTTlCfM7ssIwaQzCL0c6SE+l7ehysUrrwwmLx1nJuqcxtS4PmaTs9n48Rqvu1er2BeaecX8iU8ulCJlAEtmXl05lMUQGEQRQ0vaDRUx1fBxEjUkBgMVIURxLybO7FVczau9u79V6XOCJDzjkgEhDhSAYGp6fxCI6ZHELd8I6+eNqutkuvrhWuzzvFjDOXDaod1QkSQSPiCVwkKe3VgINc3wyhP2vZ7th4cZ61xVxWLOat5YJwbQ2a2YJn0yqMQIDyVa/ds9OOjmUmnxaIwnZ4yk7PF5gQrVqrV+sEvZ5setQJGZHIudl8IZVJBVFUbzTdtMPnslZUYEeSBAfGABmb5kmcVckxIE1htxc2eTZcsG3Htuy2Jc5XtHGRApphpJ+SSXGGuUN9i4c2J8EDpTrtbgjEHIsYEBEyhojIwU25YbN30Ow5tpV2nbTjxkqR4My1hWuxrlCkdSS1F8WNLoUyhzx7PZXJZaIw3K02GGMoWLvbi6VinDPGcVg+mIQriSgRNU5p5mLiUJR4JkAImLX4XCb7wuLcCyvFctGrtnU3km1fh3JQRUonK4XR+l08pbZGPNNYUT8tbQsQXCnda3ueFwLnKJhSSsXKskVhPm9ZorNf7zY6xaVS8ZUbdjbd7noEgMiEEJxzZIgEKDX1orjtx64DXgSBjIOwU2/LSAJnYRyRQBwuwT3zBRuWYlJaLhcZxypn3KWCvZzPLpfcXDpu+95uI9xvqrYHkT6rY32hkrBx9Xa+Ve+IArnFbUdwLggQNKECTkwD8EjLw07QC1tbB5EfZYXDkVspm/mBVporsBW3GRecM0IMJfVi3QmDg1bj4V4cSZZ2XBDa4kprqUFq0lprrQkZTVSzTBaN9xPpiGRCo0QkwJrPFjeWihsLzlxeWxgHYf3h3lHD93brvb0GBXLIUmmGIKbMGEzicbNld0k6WhPGCgPJeIzIAAhRGb2h/SjoeN39pr9fB4vD9VjHSkmlwij2Ig8bUIi1H1mMC2RRqCiIKZJhrVNXMmh7ueV5N5+xBI9UjGFENlAsSSvix4jpJFaGi0yAIzKGKctazBWuL5RvLucWS1zwXr3T3mk0Ng/Dw6ZqBxSoZ4s7nMSlxaVImbw4POpSpJgtkDFDZ5EhItNhFHeDoN6FTgAZobww7HraYX6j6x20gu16qpAReVdoEIypIJJ+BLGmGOKq5wVaNQMr7QCgRB0IYgtpvRqTIpplt5L4JQPqx0MIwGGp9XL51lr+xkK6lAHG/I7nH7b9g0Z3v+HvN3XTPztRuyBduISv1qS9OArbcbXbzxCPE3siMqWnkmIv6NZbNqi45XUPmn6jY2edhVtr+XLOQabDWAcRaEJEiLVsBzKIiAEQgSWg6Ngll3NmEiWgCQmQRpd7DOwjIANEBhzIYnwxV3h5beWNW8X1eR3L+pP9g2+2mg/2qN7TUlOskJAmFqdcNqwvA9EmLKxP4d4IAJqirt85aKYBQGotVVBrBG2RX5pLLc5HwtaRAmlumQAAlOKuk86nhWOjK3TZFdfnUgsFy7UwptHFaGb5EkNkwICASBMHp5zLLhVFKWWVM9m1ebRFr9b2j1q1B3utB5V4p2GydIPQsEa4uqULV9mv47iJVhS3vF6lKRw7nc/my4Ves62Vshi3FOORhkgl6RgkQMC8m39heeHaYiqbJptFWS7n085cDgRTQURSIfUdYECGyJAh5+Y5K6cLNxcXb6+ll4raYlEU1R9XOpWGV6lHh5245YFOEvGU+DRXW4R1eW0kAKdVu6HJyFLfYZXtMDhsZUr59OLC3Evz5ZX5oOenHKd71Grv17Ufmxki8qnMSjm7Pp9dLbu5DOeMQIMgTToOw9DzwYuVVIkvTmDK9WKtQlKYd/NLpfKttdxiUeRTZDHph91KvfZ4v7NV1fUkp24K9aBPrK+6clNcGlyRiKa7nwgERKaqjrpRXO3KhZ6lcXV9OV/Mec3uzoPNJ3/9vvb9rgwig+jMytwL918p3VjqyqhWqfmNDoUyIElZEa/O8aVYEI/j2CQSE/eaYYQU2eRem7/19murL13rBL297UrncSOu94LDdljt6o4/8MVJE426PPCjEPQJrHP4DppiH+pGYbXT26sHC3NFJyVCFRy260/2/EodJKHFMOdk1krFjaXsQrGzVWlsH7R3axRILSWmBbRDOyQ3m1GRGvAEBmi7bmGpHMgo5aaK1xftlBscHdWe7jeeVKjqQS8GRYMqU+qbgedWgSyumtbAsLqhv+AkiP1KYw8e9Y5aT4o5HYbVrcNwvwmhBo4i76bX51LzuTCOop3D2oPd3qMDedQxK0fJYjGz4nRGaKZjiVqT0hQrkMqx7bnFpeWVxdALe83OwaPd2uZed+uAjrrQk4NrQJi1yuoyb/aHNIbDQ1HU9Bpdv/GoAiypRyFJCEgIdjFd3Fh0i9nmUaO7V298vxvtNCCQwBA1kQ+6Hqh2oLNRcl9Sq0CGHT/ueM7iXC6dq7X8nW+3Kt89jY86FCpQ2hSk0iA1QT9I86qRqN9zarlKAFKTBJgsgkIAsDKp3GLRyaWbu9XmdtU/aEMoGQ3P1ZGUUaykJIZIhFrHXtg9qB99vx13PCRoHzWqT3ajvQYEelrS+QowmxBwOr9neNUCH+ZwkzoxnYTfUNjCzqQsxyZJyo9VrEwOJZn5DFnaEhmHu5aMpA6VjpTyw14oZRgfPtqVQSj9SEcKYwDEYVnU81hBTec3hvgcrikp4ydMEqmD4IQmAkTkSEikxhOmNlqlTHalnCrnOvuNqBtIL6RYK628KAYatlcYJGcJrkwj4wVUB410A0m8WbpSOY/mV5GxQUuROIj8do+5lkg5mYVC3PLiuA2KgCPYnJUyqeVSbr4obNH2o6jRUb0wKZKXiaGj4wnDK5uXoynKkxcRiQuFoq4QEWHba+3V0BbpQtZ9ZSNfynuVOgURuA5mbF5I51bLjLOg2fUPW1HLh0gZTURmHvRnCdEldzaZGr06O6pH6N1wTExHvqtftUkj+O7zr6jttXeqwrVzL+UKN5bn1xbjtq9jiYJDylIC4zjuHjVbm4ft7SPVC0GP9tt9HjgegTNL6ptHFzHQsX9gsqo274/PSFfApHsPPL+L7j8gqZRUiOikbMu1mSVIMLA5WBw4Kim9o2b9UaXxeN8/aieNyBB/gAb1iCAQGBvp7EsnToCMPRQ073fAlTppEfGc253017iJQjqzVHQX8iKbIosBAikNsVJ+FNV7QbUVNT3ty+Tykga69FyvkzOwOYh+U0g92p+ZxmxeUrw1EDQbb+ATKwgvvkYIcbLG+/grJ94GgkBwBLgCXAEMQWrwYwgkRCppFTNe43LG5eATl3GOq5q4QouDY5Yd4qDU7wRBi2Ej8UEfJo6mRHEW98D+wRibuNaROiwiIq01EQ1O7tsqmLjVwUe01qQ1EIAE1EQyJj8G3h97OeniICLn3FyGJq2V1nqKvmOMmV83P2Suyrw+uJeJyMfgpsz5ydfiyM4kvN/jVNMwzjMq6HFbLI7T235EeOY6yMEVnIyF0RPM5Z5uHfsfSJZs6STPC9BvVMRG1oWMjOXJ1zPx66MSPIt6n/K1A5OGeMa14WK2d4On/vYZJ925TjZQmljqMnA9cHR9nynyGh+/qTNm1hg8K0s5T/PSgcNyzI0yq8DZzCK8iXroU4WLiCfAZ+L8/nQmgtHCUfN8+mWcLLXRnz7XVY1957BKdlBLTv3q+GnDMLJxgZj+djIKph8ZANEoUlzXLZfLy8vLy8vL2WyWMSal1FpzzoUQRNRut/f29iqVSrPZDMMQEYvF4vr6+urqai6XY4wZGBoVqbWO47jRaOzu7lYqlV6vJyyxtrq2cf064/zJ06fb29v981FrQjCxEQ0EruveunXr2rVrjLHd3d2dnZ1Go2FOHi4pJHJdd21tbX193bIs80O1Wo2I5ubK6+vXFhcXM5kM58JoYyIyFxYEweHh4d7eXq1W8zxvUPlOHEfIxtmXKI9TA0BIFtExAMGSWmmiUbOYSqU2Njbu3bt3//7969evc85935dSWpaVTqe11gcHB59//vkf//jHzz///OjoKJfL3blz5/3333/rrbeWl5cRMYoixhjn3CAxiqLNzc2PPvro97///aOHj1zXfeNnb/zqf/8qlUr98//5573dXa0UY4wzTlqaESJFBJTNZj/44INf/epXtm3/4Q9/+Nd//dfPPvus0+kMYI6IlmVdv379gw8+eP/9913X/eqrr/7jP/7j66+/ZozdvXv3ww8/fPXVV/P5Audcay1lrDVZlsU5b7fb33777aeffvr5558/fvzY9/0kWiCQrP7atwS2OOxKSseU9klFjkRJ53DTajlZNJR8Oo7jbrfb6XR839da27Zt2zZjTAiBiLZtX79+PZ1Ox3G8s7PT6XRu3rz585///P79+xsbG67r9no9IjJsQUrpuu7S0lKpVIrjuNls+r4fhuHS4tLdu3cLhcInn3zC+uWMplR3dLJblnXr1q133303lUrlcrlOp3NwcPD9998rpQbzb2Vl5d69e7/85S//7u/+TkoppXzw4EG1Wi0Wi++9994vfvGLpaWlWq3ebneEEJwzpbTjOKlUqlQqFYvFQqEgLKvb7W5tbRERMADORvjG2dcZEs30HAy5ZpMK3/O8zc1NpVS1Wl1ZWXFdd8CWpJTZbPbu3bt37tx5/fXXf/e73x0dHb3++uvvv//+4uLikydPNjc3K5VKt9s1CPJ9v1wu/+xnP9vY2Lh+/frbb7/dbrcfP34cxzER2bbNOR8q7mP22ehQwx1ffvnld9555/Hjx57nHR0dhWGotRZC3L59+x/+4R/u378/Pz9/eHgopUylUteuXbt169Y779y7cePm9vb2r3/96wcPHjiOa9uWlNK27VKpdOvWrTt37rz77ruxlI8ePtzb24vjGDAJNwIikZ7SlJdgEt1nyrBgfy2mHloF13VzuRwRbW5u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"
+               alt="Rolmo" width="36" height="36" />
+        </a>
+        <span>© 2026 Rolmo</span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-5">
+        <a href="#features" class="transition hover:text-white">Features</a>
+        <a href="#download" class="transition hover:text-white">Download</a>
+        <a href="#faq" class="transition hover:text-white">FAQ</a>
+        <button type="button" data-legal-modal="privacy" class="transition hover:text-white">Privacy Policy</button>
+        <button type="button" data-legal-modal="terms" class="transition hover:text-white">Terms of Service</button>
+        <a id="footerSupportLink" href="mailto:rolmo.app@gmail.com" class="transition hover:text-white">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Privacy & Terms Modal -->
+  <div id="legalModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
+    <div class="glass-card relative max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl p-6 sm:p-7" style="background: var(--surface); border-color: var(--line);">
+      <div class="flex items-center justify-between border-b pb-3.5" style="border-color: var(--line);">
+        <h3 id="legalModalTitle" class="text-xl font-bold">Privacy Policy</h3>
+        <button id="closeLegalModal" type="button" aria-label="Close modal" class="text-muted rounded-lg px-2.5 py-1 text-lg transition hover:bg-white/10">✕</button>
+      </div>
+      <div id="legalModalBody" class="text-muted mt-4 space-y-3 text-sm leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite"
+       class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-2xl border px-5 py-3 text-xs font-semibold opacity-0 shadow-2xl backdrop-blur-xl transition-all duration-300"
+       style="background: var(--surface2); border-color: var(--accent); color: var(--text);">
+  </div>
+
+  <script>
+    /* =========================================================================
+       ROLMO_CONFIG — Update your live download links & contact email here
+       ========================================================================= */
+    const ROLMO_CONFIG = {
+      version: "1.0",
+      windowsUrl: "https://github.com/YMPfounder/rolmo-downloads/releases/latest/download/Rolmo_Setup.exe", // e.g. "https://github.com/your-org/rolmo/releases/download/v1.0/Rolmo_Setup.exe"
+      androidUrl: "https://github.com/YMPfounder/rolmo-downloads/releases/latest/download/rolmo-downloads.apk", // e.g. "https://github.com/your-org/rolmo/releases/download/v1.0/Rolmo.apk"
+      webPlayerUrl: "/player",
+      contactEmail: "rolmo.app@gmail.com"
+    };
+
+    /* =========================================================================
+       THEMES & ORIGINAL DEMO TRACKS
+       ========================================================================= */
+    const THEMES = [
+      { id: "emerald", label: "Emerald", metaColor: "#050a07" },
+      { id: "purple", label: "Dark Purple", metaColor: "#0d0a1a" },
+      { id: "black", label: "Matte Black", metaColor: "#09090b" },
+      { id: "ocean", label: "Midnight Ocean", metaColor: "#060d17" }
+    ];
+
+    const DEMO_TRACKS = [
+      {
+        id: 1, title: "Midnight Drive", artist: "Neon Pulse", duration: "3:42", seconds: 222, liked: true,
+        svg: `<svg viewBox="0 0 80 80" class="h-full w-full" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="t1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#064e3b"/><stop offset="100%" stop-color="#00e676"/></linearGradient></defs><rect width="80" height="80" fill="url(#t1)"/><circle cx="40" cy="36" r="16" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2"/><path d="M10 66 L40 36 L70 66" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"/></svg>`
+      },
+      {
+        id: 2, title: "Neon Horizon", artist: "Cyan Wave", duration: "4:08", seconds: 248, liked: false,
+        svg: `<svg viewBox="0 0 80 80" class="h-full w-full" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="t2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><rect width="80" height="80" fill="url(#t2)"/><polygon points="40,14 66,60 14,60" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2"/></svg>`
+      },
+      {
+        id: 3, title: "Velvet Echo", artist: "Dusk Drift", duration: "3:19", seconds: 199, liked: true,
+        svg: `<svg viewBox="0 0 80 80" class="h-full w-full" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="t3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient></defs><rect width="80" height="80" fill="url(#t3)"/><circle cx="40" cy="40" r="22" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.8" stroke-dasharray="5 4"/><circle cx="40" cy="40" r="10" fill="rgba(255,255,255,0.22)"/></svg>`
+      },
+      {
+        id: 4, title: "Silent Pulse", artist: "Midnight Radio", duration: "3:55", seconds: 235, liked: false,
+        svg: `<svg viewBox="0 0 80 80" class="h-full w-full" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="t4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#18181b"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs><rect width="80" height="80" fill="url(#t4)"/><path d="M8 40 Q20 16 32 40 T56 40 T76 40" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="2.2" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 5, title: "Deep Focus", artist: "Chill State", duration: "4:24", seconds: 264, liked: true,
+        svg: `<svg viewBox="0 0 80 80" class="h-full w-full" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="t5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#052e16"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect width="80" height="80" fill="url(#t5)"/><rect x="22" y="22" width="36" height="36" rx="8" transform="rotate(15 40 40)" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2"/></svg>`
+      }
+    ];
+
+    /* =========================================================================
+       STATE & STRICTLY MANAGED TIMERS
+       ========================================================================= */
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const THEME_STORAGE_KEY = "rolmo_site_theme";
+    const THEME_SEEN_KEY = "rolmo_theme_seen";
+
+    let savedTheme = null;
+    let hasSeenShowcase = false;
+    try {
+      savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      hasSeenShowcase = localStorage.getItem(THEME_SEEN_KEY) === "1";
+    } catch (_) {}
+
+    let currentThemeIdx = 0;
+    if (savedTheme) {
+      const foundIdx = THEMES.findIndex((t) => t.id === savedTheme);
+      if (foundIdx >= 0) currentThemeIdx = foundIdx;
+    }
+
+    // Only auto-showcase once on a first visit (never annoy returning visitors)
+    let autoThemeEnabled = !prefersReducedMotion && !savedTheme && !hasSeenShowcase;
+    let autoStepsRemaining = THEMES.length; // Cycles Emerald -> Purple -> Black -> Ocean -> back to Emerald, then stops
+    let autoThemeTimer = null;
+
+    let activeTrackIdx = 0;
+    let isPlaying = false;
+    let currentTimeSec = 0;
+    let playbackInterval = null;
+    let shuffleMode = 0; // 0: Off, 1: Normal, 2: Interleave
+    let activeVersionMode = "Normal";
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("opacity-0", "translate-y-4");
+      el.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add("opacity-0", "translate-y-4");
+        el.classList.remove("opacity-100", "translate-y-0");
+      }, 3000);
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r < 10 ? "0" : ""}${r}`;
+    }
+
+    /* =========================================================================
+       THEME ENGINE (With Smart Pause on Manual Click & Tab Hide)
+       ========================================================================= */
+    function applyThemeByIndex(idx) {
+      currentThemeIdx = (idx + THEMES.length) % THEMES.length;
+      const t = THEMES[currentThemeIdx];
+      document.documentElement.setAttribute("data-theme", t.id);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", t.metaColor);
+
+      const headerName = document.getElementById("headerThemeName");
+      if (headerName) headerName.textContent = t.label;
+
+      document.querySelectorAll(".theme-pill").forEach((btn) => {
+        const active = btn.getAttribute("data-theme-pick") === t.id;
+        btn.style.borderColor = active ? "var(--accent)" : "var(--line)";
+        btn.style.background = active ? "var(--accent-soft)" : "transparent";
+        btn.style.color = active ? "var(--text)" : "var(--muted)";
+      });
+    }
+
+    function stopAutoThemeTimer() {
+      if (autoThemeTimer !== null) {
+        clearInterval(autoThemeTimer);
+        autoThemeTimer = null;
+      }
+    }
+
+    function startAutoThemeTimer() {
+      stopAutoThemeTimer();
+      if (!autoThemeEnabled || document.hidden || prefersReducedMotion) return;
+      autoThemeTimer = setInterval(() => {
+        if (document.hidden || !autoThemeEnabled) return;
+        applyThemeByIndex(currentThemeIdx + 1);
+        autoStepsRemaining -= 1;
+        if (autoStepsRemaining <= 0) {
+          autoThemeEnabled = false;
+          stopAutoThemeTimer();
+          updateAutoToggleUI();
+          try { localStorage.setItem(THEME_SEEN_KEY, "1"); } catch (_) {}
+        }
+      }, 15000);
+    }
+
+    function updateAutoToggleUI() {
+      const label = document.getElementById("autoLabel");
+      const dot = document.getElementById("autoDot");
+      if (label) label.textContent = autoThemeEnabled ? "Auto preview: On" : "Auto preview: Off";
+      if (dot) dot.style.opacity = autoThemeEnabled ? "1" : "0.3";
+    }
+
+    /* =========================================================================
+       BUG-FREE SINGLE-INTERVAL PLAYBACK TIMER
+       ========================================================================= */
+    function stopPlaybackTimer() {
+      if (playbackInterval !== null) {
+        clearInterval(playbackInterval);
+        playbackInterval = null;
+      }
+    }
+
+    function startPlaybackTimer() {
+      stopPlaybackTimer();
+      if (!isPlaying || document.hidden) return;
+      playbackInterval = setInterval(() => {
+        if (!isPlaying || document.hidden) {
+          stopPlaybackTimer();
+          return;
+        }
+        const track = DEMO_TRACKS[activeTrackIdx];
+        currentTimeSec += 1;
+        if (currentTimeSec >= track.seconds) {
+          nextTrack();
+          return;
+        }
+        syncPlayerUI();
+      }, 1000);
+    }
+
+    function setPlaying(state) {
+      isPlaying = Boolean(state);
+      if (isPlaying) {
+        startPlaybackTimer();
+      } else {
+        stopPlaybackTimer();
+      }
+      syncPlayerUI();
+    }
+
+    function selectTrack(idx, autoPlay = true) {
+      stopPlaybackTimer();
+      activeTrackIdx = (idx + DEMO_TRACKS.length) % DEMO_TRACKS.length;
+      currentTimeSec = 0;
+      renderTrackList(document.getElementById("appSearchInput")?.value || "");
+      setPlaying(autoPlay);
+    }
+
+    function nextTrack() {
+      if (shuffleMode > 0) {
+        let pick = activeTrackIdx;
+        while (pick === activeTrackIdx) {
+          pick = Math.floor(Math.random() * DEMO_TRACKS.length);
+        }
+        selectTrack(pick, true);
+      } else {
+        selectTrack(activeTrackIdx + 1, true);
+      }
+    }
+
+    function prevTrack() {
+      selectTrack(activeTrackIdx - 1, true);
+    }
+
+    function syncPlayerUI() {
+      const t = DEMO_TRACKS[activeTrackIdx];
+      document.getElementById("playerThumb").innerHTML = t.svg;
+      document.getElementById("playerTitle").textContent = t.title;
+      document.getElementById("playerArtist").textContent = t.artist;
+      document.getElementById("curTimeEl").textContent = formatTime(currentTimeSec);
+      document.getElementById("totTimeEl").textContent = t.duration;
+
+      const slider = document.getElementById("progressSlider");
+      if (slider) {
+        slider.max = String(t.seconds);
+        slider.value = String(Math.min(t.seconds, currentTimeSec));
+      }
+
+      const eq = document.getElementById("eqVisualizer");
+      const iconPlay = document.getElementById("iconPlay");
+      const iconPause = document.getElementById("iconPause");
+      if (isPlaying) {
+        eq?.classList.add("playing");
+        iconPlay?.classList.add("hidden");
+        iconPause?.classList.remove("hidden");
+      } else {
+        eq?.classList.remove("playing");
+        iconPlay?.classList.remove("hidden");
+        iconPause?.classList.add("hidden");
+      }
+    }
+
+    function renderTrackList(query = "") {
+      const container = document.getElementById("trackListContainer");
+      if (!container) return;
+      const q = query.trim().toLowerCase();
+      const filtered = DEMO_TRACKS
+        .map((t, idx) => ({ ...t, idx }))
+        .filter((t) => !q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q));
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="text-muted p-6 text-center text-xs">No tracks match "${query.replace(/</g, "&lt;")}"</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((t) => {
+        const active = t.idx === activeTrackIdx;
+        return `
+          <div data-select-track="${t.idx}"
+               class="flex cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 transition hover:bg-white/[0.04]"
+               style="background: ${active ? 'var(--accent-soft)' : 'transparent'};">
+            <div class="flex min-w-0 items-center gap-3">
+              <div class="h-9 w-9 shrink-0 overflow-hidden rounded-lg border" style="border-color: var(--line);">${t.svg}</div>
+              <div class="min-w-0">
+                <div class="truncate text-xs font-bold" style="color: ${active ? 'var(--accent)' : 'var(--text)'};">${t.title}</div>
+                <div class="text-muted truncate text-[11px]">${t.artist}</div>
+              </div>
+            </div>
+            <div class="flex shrink-0 items-center gap-3">
+              <span class="text-muted font-mono text-[11px]">${t.duration}</span>
+              <button type="button" data-like-track="${t.idx}" aria-label="Favorite track"
+                      class="rounded-md p-1 transition hover:scale-110"
+                      style="color: ${t.liked ? 'var(--accent)' : 'var(--muted)'};">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="${t.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function syncVersionPills() {
+      document.querySelectorAll(".ver-pill").forEach((btn) => {
+        const active = btn.getAttribute("data-version-mode") === activeVersionMode;
+        btn.style.background = active ? "var(--accent)" : "transparent";
+        btn.style.color = active ? "var(--on-accent)" : "var(--muted)";
+      });
+      const badge = document.getElementById("versionStatusBadge");
+      if (badge) badge.textContent = `Mode: ${activeVersionMode}`;
+    }
+
+    /* =========================================================================
+       INTERLEAVE SHUFFLE MINI-DEMO
+       ========================================================================= */
+    const LIST_A = [
+      { tag: "A1", name: "Midnight Drive" },
+      { tag: "A2", name: "Velvet Echo" },
+      { tag: "A3", name: "Deep Focus" }
+    ];
+    const LIST_B = [
+      { tag: "B1", name: "Neon Horizon" },
+      { tag: "B2", name: "Silent Pulse" },
+      { tag: "B3", name: "Afterglow" }
+    ];
+    let interleaveShift = 0;
+
+    function renderInterleaveDemo(animate = false) {
+      const out = document.getElementById("interleaveOutput");
+      if (!out) return;
+      const merged = [];
+      for (let i = 0; i < 3; i++) {
+        merged.push({ ...LIST_A[(i + interleaveShift) % 3], isA: true });
+        merged.push({ ...LIST_B[(i + interleaveShift) % 3], isA: false });
+      }
+      out.innerHTML = merged.map((item, idx) => `
+        <span class="${animate ? 'queue-chip' : ''} inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold"
+              style="animation-delay:${idx * 40}ms; border-color:${item.isA ? 'var(--accent)' : 'var(--line)'}; background:${item.isA ? 'var(--accent-soft)' : 'var(--surface2)'};">
+          <span style="color:${item.isA ? 'var(--accent)' : 'var(--text)'};">${item.tag}</span>
+          <span class="text-muted">${item.name}</span>
+        </span>
+      `).join("");
+    }
+
+    /* =========================================================================
+       PRIVACY & TERMS MODAL DATA
+       ========================================================================= */
+    const LEGAL_DOCS = {
+      privacy: {
+        title: "Privacy Policy",
+        html: `
+          <p><strong style="color:var(--text);">Last updated:</strong> 2026</p>
+          <p>Rolmo collects only the minimum data needed if you choose to create an optional account (such as username, email, and synced playlist metadata). Local files remain on your device.</p>
+          <p><strong style="color:var(--text);">Zero Ad Tracking:</strong> Rolmo does not run third-party ad networks or sell your listening history.</p>
+          <p><strong style="color:var(--text);">Account Deletion:</strong> Email <a href="mailto:${ROLMO_CONFIG.contactEmail}" class="underline" style="color:var(--text);">${ROLMO_CONFIG.contactEmail}</a> anytime to permanently delete your account and data.</p>
+        `
+      },
+      terms: {
+        title: "Terms of Service",
+        html: `
+          <p><strong style="color:var(--text);">Last updated:</strong> 2026</p>
+          <p>By using Rolmo on Windows, Android, or Web, you agree to use it for personal listening and to respect applicable copyright laws in your country.</p>
+          <p><strong style="color:var(--text);">Support &amp; Notices:</strong> For questions, bug reports, or legal inquiries, contact <a href="mailto:${ROLMO_CONFIG.contactEmail}" class="underline" style="color:var(--text);">${ROLMO_CONFIG.contactEmail}</a>.</p>
+        `
+      }
+    };
+
+    /* =========================================================================
+       INITIALIZATION & EVENT LISTENERS
+       ========================================================================= */
+    document.addEventListener("DOMContentLoaded", () => {
+      // 1. Apply Config
+      document.querySelectorAll("[data-ver-text]").forEach((el) => {
+        el.textContent = `Version ${ROLMO_CONFIG.version}`;
+      });
+      ["navWebBtn", "heroWebBtn", "stripWebBtn"].forEach((id) => {
+        const a = document.getElementById(id);
+        if (a) a.href = ROLMO_CONFIG.webPlayerUrl;
+      });
+      const sup = document.getElementById("footerSupportLink");
+      if (sup) sup.href = `mailto:${ROLMO_CONFIG.contactEmail}`;
+
+      function wireDownload(btnId, url) {
+        const el = document.getElementById(btnId);
+        if (!el) return;
+        if (url) {
+          el.href = url;
+          el.setAttribute("download", "");
+        } else {
+          el.addEventListener("click", (e) => {
+            e.preventDefault();
+            showToast("Download link coming soon — try the Web Player now!");
+          });
+        }
+      }
+      wireDownload("dlWinBtn", ROLMO_CONFIG.windowsUrl);
+      wireDownload("dlApkBtn", ROLMO_CONFIG.androidUrl);
+      if (ROLMO_CONFIG.windowsUrl) wireDownload("heroWinBtn", ROLMO_CONFIG.windowsUrl);
+      if (ROLMO_CONFIG.androidUrl) wireDownload("heroApkBtn", ROLMO_CONFIG.androidUrl);
+
+      // 2. OS Detection
+      const ua = navigator.userAgent || "";
+      const isAndroid = /Android/i.test(ua);
+      const isWin = /Windows/i.test(ua);
+      const heroOs = document.getElementById("heroOsNote");
+      const dlSub = document.getElementById("dlOsSubtitle");
+
+      if (isAndroid) {
+        document.getElementById("recBadgeAndroid")?.classList.remove("hidden");
+        document.getElementById("cardAndroid").style.borderColor = "var(--accent)";
+        if (heroOs) heroOs.textContent = "Android detected — grab the APK below or launch the Web Player.";
+        if (dlSub) dlSub.textContent = "Android detected — recommended download highlighted below.";
+      } else if (isWin) {
+        document.getElementById("recBadgeWin")?.classList.remove("hidden");
+        document.getElementById("cardWin").style.borderColor = "var(--accent)";
+        if (heroOs) heroOs.textContent = "Windows detected — download the lightweight Setup (.exe) below.";
+        if (dlSub) dlSub.textContent = "Windows detected — recommended installer highlighted below.";
+      } else {
+        document.getElementById("recBadgeWin")?.classList.remove("hidden");
+      }
+
+      // 3. Initial Render
+      applyThemeByIndex(currentThemeIdx);
+      updateAutoToggleUI();
+      startAutoThemeTimer();
+      renderTrackList();
+      syncVersionPills();
+      syncPlayerUI();
+      renderInterleaveDemo(false);
+
+      // 4. Smart Pause on Tab Hide / Resume on Tab Show
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          stopAutoThemeTimer();
+          stopPlaybackTimer();
+        } else {
+          if (autoThemeEnabled) startAutoThemeTimer();
+          if (isPlaying) startPlaybackTimer();
+        }
+      });
+
+      // 5. Delegated Clicks (Tracks, Likes, Themes, Song Versions, Modals)
+      document.addEventListener("click", (e) => {
+        const likeBtn = e.target.closest("[data-like-track]");
+        if (likeBtn) {
+          e.stopPropagation();
+          const idx = Number(likeBtn.getAttribute("data-like-track"));
+          DEMO_TRACKS[idx].liked = !DEMO_TRACKS[idx].liked;
+          renderTrackList(document.getElementById("appSearchInput")?.value || "");
+          return;
+        }
+
+        const trackRow = e.target.closest("[data-select-track]");
+        if (trackRow) {
+          selectTrack(Number(trackRow.getAttribute("data-select-track")), true);
+          return;
+        }
+
+        const themeBtn = e.target.closest("[data-theme-pick]");
+        if (themeBtn) {
+          const picked = themeBtn.getAttribute("data-theme-pick");
+          const idx = THEMES.findIndex((t) => t.id === picked);
+          if (idx >= 0) {
+            autoThemeEnabled = false;
+            stopAutoThemeTimer();
+            updateAutoToggleUI();
+            applyThemeByIndex(idx);
+            try {
+              localStorage.setItem(THEME_STORAGE_KEY, picked);
+              localStorage.setItem(THEME_SEEN_KEY, "1");
+            } catch (_) {}
+          }
+          return;
+        }
+
+        const verBtn = e.target.closest("[data-version-mode]");
+        if (verBtn) {
+          activeVersionMode = verBtn.getAttribute("data-version-mode");
+          syncVersionPills();
+          showToast(`Switched song version to: ${activeVersionMode}`);
+          return;
+        }
+
+        const modalBtn = e.target.closest("[data-legal-modal]");
+        if (modalBtn) {
+          const doc = LEGAL_DOCS[modalBtn.getAttribute("data-legal-modal")];
+          if (doc) {
+            document.getElementById("legalModalTitle").textContent = doc.title;
+            document.getElementById("legalModalBody").innerHTML = doc.html;
+            const m = document.getElementById("legalModal");
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+          }
+        }
+      });
+
+      // 6. Theme Controls
+      document.getElementById("btnAutoTheme")?.addEventListener("click", () => {
+        autoThemeEnabled = !autoThemeEnabled;
+        if (autoThemeEnabled) {
+          autoStepsRemaining = THEMES.length;
+          updateAutoToggleUI();
+          startAutoThemeTimer();
+          showToast("Auto theme preview started (15s per theme)");
+        } else {
+          stopAutoThemeTimer();
+          updateAutoToggleUI();
+          try { localStorage.setItem(THEME_SEEN_KEY, "1"); } catch (_) {}
+          showToast("Auto theme preview paused");
+        }
+      });
+
+      document.getElementById("headerThemeIndicator")?.addEventListener("click", () => {
+        document.getElementById("themeBar")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      // 7. Player Controls & Seek
+      document.getElementById("btnPlayPause")?.addEventListener("click", () => setPlaying(!isPlaying));
+      document.getElementById("btnNext")?.addEventListener("click", nextTrack);
+      document.getElementById("btnPrev")?.addEventListener("click", prevTrack);
+
+      document.getElementById("btnShuffle")?.addEventListener("click", () => {
+        shuffleMode = (shuffleMode + 1) % 3;
+        const names = ["Off", "Normal", "Interleave"];
+        document.getElementById("shuffleLabel").textContent = names[shuffleMode];
+        document.getElementById("btnShuffle").style.color = shuffleMode > 0 ? "var(--accent)" : "var(--muted)";
+        showToast(`Shuffle: ${names[shuffleMode]}`);
+      });
+
+      document.getElementById("progressSlider")?.addEventListener("input", (e) => {
+        stopPlaybackTimer();
+        currentTimeSec = Number(e.target.value);
+        document.getElementById("curTimeEl").textContent = formatTime(currentTimeSec);
+        if (isPlaying) startPlaybackTimer();
+      });
+
+      document.getElementById("appSearchInput")?.addEventListener("input", (e) => {
+        renderTrackList(e.target.value);
+      });
+
+      // 8. Interleave Demo
+      document.getElementById("btnTryInterleave")?.addEventListener("click", () => {
+        interleaveShift = (interleaveShift + 1) % LIST_A.length;
+        renderInterleaveDemo(true);
+      });
+
+      // 9. Close Modal
+      const legalModal = document.getElementById("legalModal");
+      const closeLegal = () => {
+        legalModal.classList.add("hidden");
+        legalModal.classList.remove("flex");
+      };
+      document.getElementById("closeLegalModal")?.addEventListener("click", closeLegal);
+      legalModal?.addEventListener("click", (e) => { if (e.target === legalModal) closeLegal(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !legalModal.classList.contains("hidden")) closeLegal(); });
+    });
+  </script>
+
+<style>
+/* __ROLMO_MOBILE_AND_DEVICE_OPT__ */
+@media (max-width: 768px) {
+  body { background-attachment: scroll !important; }
+  .hero { padding: 28px 0 24px !important; gap: 24px !important; }
+  .hero h1 { font-size: clamp(32px, 9vw, 44px) !important; }
+  .cta { flex-direction: column; width: 100%; }
+  .cta .btn { width: 100%; min-height: 50px; }
+  section { padding: 38px 0 !important; }
+  .card { padding: 18px !important; }
+}
+</style>
+<script>
+(function () {
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  var isWin = /Win/i.test(ua);
+  var lead = document.querySelector(".lead");
+  var osNote = document.getElementById("osnote");
+
+  if (isAndroid) {
+    if (lead) lead.textContent = "A fast, ad-free music player built for Android. Import your playlists, switch song versions, and listen anywhere.";
+    if (osNote) osNote.textContent = "Detected Android ? tap below to get the APK or open the Web Player.";
+  } else if (isWin) {
+    if (lead) lead.textContent = "A lightweight, ad-free music player for Windows 10 & 11. Import playlists, play local files, and switch to video mode anytime.";
+    if (osNote) osNote.textContent = "Detected Windows ? download the Setup (.exe) below or launch the Web Player.";
+  }
+})();
+</script>
+
+<script>
+/* __ROLMO_SAME_TAB_PLAYER_FIX__ */
+(function () {
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("a, button");
+    if (!el) return;
+    var label = (el.textContent || "").trim().toLowerCase();
+    var href = (el.getAttribute("href") || "").trim();
+    if (label.includes("web player") || label.includes("open player") || href === "/player" || href.endsWith("/player")) {
+      el.removeAttribute("target");
+      if (el.tagName === "A") {
+        el.setAttribute("href", "/player");
+      } else {
+        e.preventDefault();
+        window.location.assign("/player");
+      }
+    }
+  }, true);
+})();
+</script>
+</body>
+</html>
