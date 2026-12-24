@@ -1,10 +1,10 @@
 {
   "enabled": true,
   "announcement": "",
-  "api_url": "REPLACE_WITH_RAILWAY_URL",
-  "website_url": "REPLACE_WITH_VERCEL_URL",
+  "api_url": "https://rolmo.onrender.com",
+  "website_url": "https://rolmo.vercel.app/",
   "latest_version": "1.0.0",
-  "android_update_url": "REPLACE_WITH_APK_DOWNLOAD_URL",
-  "windows_update_url": "REPLACE_WITH_EXE_DOWNLOAD_URL",
+  "android_update_url": "",
+  "windows_update_url": "",
   "update_message": "Update ready! Please reopen Rolmo to get the latest fixes."
 }
