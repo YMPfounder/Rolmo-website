@@ -9,6 +9,7 @@
   "use strict";
 
   var CONFIG_TIMEOUT_MS = 4000;
+  var DEFAULT_API_URL = "https://rolmo.onrender.com";
   var _nativeFetch = global.fetch ? global.fetch.bind(global) : null;
   var _NativeEventSource = global.EventSource || null;
   var _baseUrl = "";
@@ -115,11 +116,14 @@
         var api = normalizeBaseUrl(cfg.api_url || "");
         if (!isPlaceholderUrl(api)) {
           _baseUrl = api;
+        } else {
+          _baseUrl = DEFAULT_API_URL;
         }
         return _baseUrl;
       })
       .catch(function () {
-        return "";
+        if (!_baseUrl) _baseUrl = DEFAULT_API_URL;
+        return _baseUrl;
       })
       .finally(function () {
         if (timer) clearTimeout(timer);
@@ -165,10 +169,8 @@
       }
 
       return _readyPromise.then(function () {
-        if (!_baseUrl) {
-          return Promise.reject(new Error("Signaling backend offline or not configured."));
-        }
-        var targetUrl = _baseUrl + relativePath;
+        var resolvedBase = _baseUrl || DEFAULT_API_URL;
+        var targetUrl = resolvedBase + relativePath;
         var corsInit = Object.assign({}, init || {}, { mode: "cors" });
         if (typeof input === "string") {
           return _nativeFetch(targetUrl, corsInit);

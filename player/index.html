@@ -3686,6 +3686,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
     };
 })();
 </script>
+    <script src="/config.js"></script>
     <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -5504,63 +5505,63 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
     background: rgba(255,255,255,0.05);
   }
 </style>
-<div id="authModal" onclick="if(event.target === this) closeAuthModal(true);" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); backdrop-filter:blur(14px); z-index:50000; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;">
-    <div style="background:var(--bg-panel, #0a1410); border:1px solid var(--border-clr, rgba(255,255,255,0.12)); border-radius:24px; width:92%; max-width:420px; padding:30px 28px 24px; box-shadow:0 24px 64px rgba(0,0,0,0.92); position:relative; box-sizing:border-box;" onclick="event.stopPropagation();">
-        <button onclick="closeAuthModal(true)" title="Close" aria-label="Close" style="position:absolute; right:16px; top:16px; z-index:2; width:30px; height:30px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:rgba(255,255,255,0.06); border:none; color:var(--text-muted); font-size:15px; cursor:pointer; padding:0;">✕</button>
+<div id="authModal" onclick="if(event.target === this) closeAuthModal(true);" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); backdrop-filter:blur(14px); z-index:50000; align-items:center; justify-content:center; padding:12px 16px; box-sizing:border-box; overflow-y:auto;">
+    <div style="background:var(--bg-panel, #0a1410); border:1px solid var(--border-clr, rgba(255,255,255,0.12)); border-radius:22px; width:92%; max-width:410px; padding:22px 24px 18px; box-shadow:0 24px 64px rgba(0,0,0,0.92); position:relative; box-sizing:border-box; margin:auto;" onclick="event.stopPropagation();">
+        <button onclick="closeAuthModal(true)" title="Close" aria-label="Close" style="position:absolute; right:14px; top:14px; z-index:2; width:28px; height:28px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:rgba(255,255,255,0.06); border:none; color:var(--text-muted); font-size:14px; cursor:pointer; padding:0;">✕</button>
 
         <!-- TABBED LOGIN / REGISTER -->
         <div id="authLoggedOutView">
-            <div style="display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:18px; padding:0 16px;">
-                <div style="width:46px; height:46px; border-radius:14px; background:rgba(0,230,118,0.12); border:1px solid rgba(0,230,118,0.32); display:flex; align-items:center; justify-content:center; margin-bottom:12px; overflow:hidden;">
-                    <img src="/rolmo_logo.png?v=1" alt="Rolmo" style="width:32px; height:32px; object-fit:contain;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+            <div style="display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:14px; padding:0 16px;">
+                <div style="width:40px; height:40px; border-radius:12px; background:rgba(0,230,118,0.12); border:1px solid rgba(0,230,118,0.32); display:flex; align-items:center; justify-content:center; margin-bottom:9px; overflow:hidden;">
+                    <img src="/rolmo_logo.png?v=1" alt="Rolmo" style="width:28px; height:28px; object-fit:contain;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
                     <span style="display:none; color:var(--accent, #00e676); align-items:center; justify-content:center;">
-                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 13v-2M8 17V7M12 20V4M16 15V9M20 13v-2"/></svg>
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 13v-2M8 17V7M12 20V4M16 15V9M20 13v-2"/></svg>
                     </span>
                 </div>
-                <h2 id="authModalTitle" style="font-size:22px; font-weight:800; color:#fff; margin:0 0 6px 0; line-height:1.2; letter-spacing:-0.3px;">Millions of songs. Free on Rolmo.</h2>
-                <p id="authModalSubtitle" style="color:var(--text-muted, #9ab8a8); font-size:13px; margin:0; line-height:1.45;">Ad-free music. Pure shuffle. Synced everywhere.</p>
+                <h2 id="authModalTitle" style="font-size:20px; font-weight:800; color:#fff; margin:0 0 4px 0; line-height:1.2; letter-spacing:-0.3px;">Millions of songs. Free on Rolmo.</h2>
+                <p id="authModalSubtitle" style="color:var(--text-muted, #9ab8a8); font-size:12.5px; margin:0; line-height:1.4;">Ad-free music. Synced everywhere.</p>
             </div>
 
-            <div id="authTabsRow" style="display:flex; border-bottom:1px solid var(--border-clr, rgba(255,255,255,0.1)); margin-bottom:18px;">
-                <button type="button" id="authTabLogin" onclick="switchAuthTab('login')" style="flex:1; padding:10px; background:none; border:none; border-bottom:2px solid var(--accent); color:#fff; font-weight:700; font-size:13px; cursor:pointer; transition:color 0.16s ease, border-color 0.16s ease;">Log in</button>
-                <button type="button" id="authTabRegister" onclick="switchAuthTab('register')" style="flex:1; padding:10px; background:none; border:none; border-bottom:2px solid transparent; color:var(--text-muted); font-weight:600; font-size:13px; cursor:pointer; transition:color 0.16s ease, border-color 0.16s ease;">Sign up free</button>
+            <div id="authTabsRow" style="display:flex; border-bottom:1px solid var(--border-clr, rgba(255,255,255,0.1)); margin-bottom:14px;">
+                <button type="button" id="authTabLogin" onclick="switchAuthTab('login')" style="flex:1; padding:8px; background:none; border:none; border-bottom:2px solid var(--accent); color:#fff; font-weight:700; font-size:13px; cursor:pointer; transition:color 0.16s ease, border-color 0.16s ease;">Log in</button>
+                <button type="button" id="authTabRegister" onclick="switchAuthTab('register')" style="flex:1; padding:8px; background:none; border:none; border-bottom:2px solid transparent; color:var(--text-muted); font-weight:600; font-size:13px; cursor:pointer; transition:color 0.16s ease, border-color 0.16s ease;">Sign up free</button>
             </div>
 
-            <div id="authErrorMsg" style="display:none; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.32); color:#fca5a5; font-size:12px; padding:10px 14px; border-radius:10px; margin-bottom:14px; line-height:1.4;"></div>
+            <div id="authErrorMsg" style="display:none; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.32); color:#fca5a5; font-size:12px; padding:9px 12px; border-radius:10px; margin-bottom:12px; line-height:1.4;"></div>
 
             <form id="authForm" onsubmit="handleAuthSubmit(event)">
-                <div style="margin-bottom:14px;">
-                    <label id="authIdentifierLabel" for="authInputIdentifier" style="font-size:11.5px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:6px;">Username or Email</label>
-                    <input type="text" id="authInputIdentifier" class="rolmo-auth-input" autocomplete="username" required placeholder="Enter username or email">
+                <div style="margin-bottom:11px;">
+                    <label id="authIdentifierLabel" for="authInputIdentifier" style="font-size:11.5px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:5px;">Username or Email</label>
+                    <input type="text" id="authInputIdentifier" class="rolmo-auth-input" autocomplete="username" required placeholder="Enter username or email" oninput="clearAllAuthBanners()">
                 </div>
 
-                <div id="authEmailGroup" style="display:none; margin-bottom:14px;">
-                    <label for="authInputEmail" style="font-size:11.5px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:6px;">Email Address</label>
-                    <input type="email" id="authInputEmail" class="rolmo-auth-input" autocomplete="email" placeholder="e.g. user@example.com">
+                <div id="authEmailGroup" style="display:none; margin-bottom:11px;">
+                    <label for="authInputEmail" style="font-size:11.5px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:5px;">Email Address</label>
+                    <input type="email" id="authInputEmail" class="rolmo-auth-input" autocomplete="email" placeholder="e.g. user@example.com" oninput="clearAllAuthBanners()">
                 </div>
 
-                <div style="margin-bottom:10px;">
-                    <label for="authInputPassword" style="font-size:11.5px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:6px;">Password</label>
-                    <input type="password" id="authInputPassword" class="rolmo-auth-input" autocomplete="current-password" required placeholder="Enter password (min 6 chars)">
+                <div style="margin-bottom:8px;">
+                    <label for="authInputPassword" style="font-size:11.5px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:5px;">Password</label>
+                    <input type="password" id="authInputPassword" class="rolmo-auth-input" autocomplete="current-password" required placeholder="Enter password (min 6 chars)" oninput="clearAllAuthBanners()">
                 </div>
 
-                <div id="authForgotPwRow" style="display:flex; justify-content:flex-end; margin-bottom:16px;">
+                <div id="authForgotPwRow" style="display:flex; justify-content:flex-end; margin-bottom:12px;">
                     <a href="javascript:void(0)" onclick="openForgotPasswordView()" style="color:var(--accent, #00e676); font-size:12px; text-decoration:none; font-weight:600; cursor:pointer;">Forgot password?</a>
                 </div>
 
-                <div id="authInviteGroup" style="display:none; margin-bottom:18px;">
-                    <label for="authInputInviteKey" style="font-size:11.5px; font-weight:600; color:var(--text-muted); display:flex; justify-content:space-between; margin-bottom:6px;">
+                <div id="authInviteGroup" style="display:none; margin-bottom:14px;">
+                    <label for="authInputInviteKey" style="font-size:11.5px; font-weight:600; color:var(--text-muted); display:flex; justify-content:space-between; margin-bottom:5px;">
                         <span>Invite / Access Key</span>
                         <span style="color:var(--accent); font-weight:500; font-size:11px;">Optional (Instant Approval)</span>
                     </label>
-                    <input type="text" id="authInputInviteKey" class="rolmo-auth-input" autocomplete="off" placeholder="e.g. Rolmo-XXXX-XXXX" style="font-family:monospace; text-transform:uppercase;">
+                    <input type="text" id="authInputInviteKey" class="rolmo-auth-input" autocomplete="off" placeholder="e.g. Rolmo-XXXX-XXXX" style="font-family:monospace; text-transform:uppercase;" oninput="clearAllAuthBanners()">
                 </div>
 
                 <button type="submit" id="authSubmitBtn" class="rolmo-auth-primary-btn">
                     Log in
                 </button>
 
-                <div id="authSwitchRow" style="text-align:center; margin-top:14px; font-size:12.5px; color:var(--text-muted);">
+                <div id="authSwitchRow" style="text-align:center; margin-top:11px; font-size:12.5px; color:var(--text-muted);">
                     <span id="authSwitchPrefix">New to Rolmo?</span>
                     <button type="button" id="authSwitchBtn" onclick="switchAuthTab(activeAuthTab === 'login' ? 'register' : 'login')" style="background:none; border:none; color:#fff; font-weight:700; cursor:pointer; font-size:12.5px; padding:0 4px; text-decoration:underline; text-underline-offset:3px;">Sign up free</button>
                 </div>
@@ -5568,22 +5569,22 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
 
             <!-- FORGOT PASSWORD / ACCOUNT RECOVERY (2-Step Email OTP) -->
             <div id="authRecoveryContainer" style="display:none;">
-                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; border-bottom:1px solid var(--border-subtle); padding-bottom:10px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; border-bottom:1px solid var(--border-subtle); padding-bottom:8px;">
                     <span style="font-size:13.5px; font-weight:700; color:#fff;">🔑 Reset your password</span>
                     <button type="button" onclick="backToSignInView()" style="background:none; border:none; color:var(--text-muted); font-size:11.5px; cursor:pointer; font-weight:600;">← Back to Log in</button>
                 </div>
 
-                <div id="recoveryErrorMsg" style="display:none; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.32); color:#fca5a5; font-size:12px; padding:10px 14px; border-radius:10px; margin-bottom:14px; line-height:1.4;"></div>
-                <div id="recoverySuccessMsg" style="display:none; background:var(--accent-soft); border:1px solid var(--accent-glow); color:var(--accent); font-size:12px; padding:10px 14px; border-radius:10px; margin-bottom:14px; line-height:1.4;"></div>
+                <div id="recoveryErrorMsg" style="display:none; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.32); color:#fca5a5; font-size:12px; padding:9px 12px; border-radius:10px; margin-bottom:12px; line-height:1.4;"></div>
+                <div id="recoverySuccessMsg" style="display:none; background:var(--accent-soft); border:1px solid var(--accent-glow); color:var(--accent); font-size:12px; padding:9px 12px; border-radius:10px; margin-bottom:12px; line-height:1.4;"></div>
 
                 <!-- Step 1: Request OTP -->
                 <div id="recoveryStep1">
-                    <p style="color:var(--text-muted); font-size:12.5px; line-height:1.5; margin:0 0 16px 0;">
+                    <p style="color:var(--text-muted); font-size:12.5px; line-height:1.45; margin:0 0 12px 0;">
                         Enter your registered email address and we'll send a 6-digit verification code to reset your password.
                     </p>
-                    <div style="margin-bottom:16px;">
-                        <label for="recoveryEmailInput" style="font-size:11.5px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:6px;">Email Address</label>
-                        <input type="email" id="recoveryEmailInput" class="rolmo-auth-input" autocomplete="email" placeholder="e.g. user@example.com" onkeydown="if(event.key==='Enter'){event.preventDefault();handleSendRecoveryOtp();}">
+                    <div style="margin-bottom:14px;">
+                        <label for="recoveryEmailInput" style="font-size:11.5px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:5px;">Email Address</label>
+                        <input type="email" id="recoveryEmailInput" class="rolmo-auth-input" autocomplete="email" placeholder="e.g. user@example.com" oninput="clearAllAuthBanners()" onkeydown="if(event.key==='Enter'){event.preventDefault();handleSendRecoveryOtp();}">
                     </div>
                     <button type="button" id="recoverySendOtpBtn" onclick="handleSendRecoveryOtp()" class="rolmo-auth-primary-btn">
                         Send Recovery Code
@@ -5592,18 +5593,18 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
 
                 <!-- Step 2: Verify OTP + New Password -->
                 <div id="recoveryStep2" style="display:none;">
-                    <p style="color:var(--text-muted); font-size:12.5px; line-height:1.5; margin:0 0 14px 0;">
+                    <p style="color:var(--text-muted); font-size:12.5px; line-height:1.45; margin:0 0 12px 0;">
                         Enter the 6-digit recovery code sent to <strong id="recoveryTargetEmail" style="color:#fff;">--</strong> and choose a new password.
                     </p>
+                    <div style="margin-bottom:12px;">
+                        <label for="recoveryOtpInput" style="font-size:11.5px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:5px;">6-Digit Recovery Code</label>
+                        <input type="text" inputmode="numeric" id="recoveryOtpInput" class="rolmo-auth-input" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="color:var(--accent); font-size:18px; font-family:monospace; letter-spacing:5px; text-align:center; font-weight:800;" oninput="clearAllAuthBanners()">
+                    </div>
                     <div style="margin-bottom:14px;">
-                        <label for="recoveryOtpInput" style="font-size:11.5px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:6px;">6-Digit Recovery Code</label>
-                        <input type="text" inputmode="numeric" id="recoveryOtpInput" class="rolmo-auth-input" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="color:var(--accent); font-size:18px; font-family:monospace; letter-spacing:5px; text-align:center; font-weight:800;">
+                        <label for="recoveryNewPasswordInput" style="font-size:11.5px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:5px;">New Password (min 6 characters)</label>
+                        <input type="password" id="recoveryNewPasswordInput" class="rolmo-auth-input" autocomplete="new-password" placeholder="Enter new password" oninput="clearAllAuthBanners()" onkeydown="if(event.key==='Enter'){event.preventDefault();handleResetPasswordSubmit();}">
                     </div>
-                    <div style="margin-bottom:16px;">
-                        <label for="recoveryNewPasswordInput" style="font-size:11.5px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:6px;">New Password (min 6 characters)</label>
-                        <input type="password" id="recoveryNewPasswordInput" class="rolmo-auth-input" autocomplete="new-password" placeholder="Enter new password" onkeydown="if(event.key==='Enter'){event.preventDefault();handleResetPasswordSubmit();}">
-                    </div>
-                    <button type="button" id="recoveryResetSubmitBtn" onclick="handleResetPasswordSubmit()" class="rolmo-auth-primary-btn" style="margin-bottom:10px;">
+                    <button type="button" id="recoveryResetSubmitBtn" onclick="handleResetPasswordSubmit()" class="rolmo-auth-primary-btn" style="margin-bottom:8px;">
                         Reset Password
                     </button>
                     <div style="text-align:center;">
@@ -6040,12 +6041,41 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
         return entries;
     }
 
-    // Transparent fetch interceptor that injects Authorization header
+    // Transparent fetch interceptor: routes relative backend paths to Render when hosted on Vercel + injects Authorization header
+    function resolveRolmoApiUrl(rawUrl) {
+        try {
+            if (typeof rawUrl !== 'string') return rawUrl;
+            const trimmed = rawUrl.trim();
+            if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('blob:') || trimmed.startsWith('data:')) return trimmed;
+            const isBackend = (
+                trimmed.startsWith('/api/') || trimmed === '/api' ||
+                trimmed.startsWith('/stream/') || trimmed.startsWith('/video_stream/') ||
+                trimmed.startsWith('/auth/') || trimmed.startsWith('/cover/') ||
+                trimmed.startsWith('/art/') || trimmed === '/health'
+            );
+            if (!isBackend) return rawUrl;
+            const host = (window.location && window.location.hostname) || '';
+            const isLocalOrRender = (!host || host === 'localhost' || host === '127.0.0.1' || host.endsWith('.onrender.com'));
+            if (isLocalOrRender) return trimmed;
+            const base = (window.RolmoBackend && typeof window.RolmoBackend.getBaseUrl === 'function' && window.RolmoBackend.getBaseUrl()) || 'https://rolmo.onrender.com';
+            return base.replace(/\/+$/, '') + trimmed;
+        } catch(_) {
+            return rawUrl;
+        }
+    }
+
     (function() {
         const origFetch = window.fetch;
         window.fetch = function(resource, init) {
             try {
                 init = init || {};
+                if (typeof resource === 'string') {
+                    const resolved = resolveRolmoApiUrl(resource);
+                    if (resolved !== resource) {
+                        resource = resolved;
+                        if (!init.mode) init.mode = 'cors';
+                    }
+                }
                 const token = window.authToken || localStorage.getItem('omp_auth_token');
                 if (token) {
                     if (init.headers instanceof Headers) {
@@ -6089,9 +6119,9 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 const offTok = localStorage.getItem('omp_owner_offline_token');
                 if (offTok) params.push('offline_token=' + encodeURIComponent(offTok));
             }
-            return '/stream/' + trackId + (params.length ? ('?' + params.join('&')) : '');
+            return resolveRolmoApiUrl('/stream/' + trackId + (params.length ? ('?' + params.join('&')) : ''));
         } catch(e) {
-            return '/stream/' + trackId;
+            return resolveRolmoApiUrl('/stream/' + trackId);
         }
     }
 
@@ -6100,9 +6130,9 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             let u = '/video_stream/' + trackId;
             const token = window.authToken || localStorage.getItem('omp_auth_token');
             if (token) u += '?token=' + encodeURIComponent(token);
-            return u;
+            return resolveRolmoApiUrl(u);
         } catch(e) {
-            return '/video_stream/' + trackId;
+            return resolveRolmoApiUrl('/video_stream/' + trackId);
         }
     }
 
@@ -10241,6 +10271,49 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
     let activeAuthTab = 'login';
     let _isInitialSetupMode = false;
 
+    function clearAllAuthBanners() {
+        ['authErrorMsg', 'recoveryErrorMsg', 'recoverySuccessMsg'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) { el.innerText = ''; el.style.display = 'none'; }
+        });
+    }
+
+    async function authFetchWithWakeup(path, fetchOpts, statusBtn, defaultBtnLabel) {
+        const maxAttempts = 2;
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+            const ac = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            const timer = ac ? setTimeout(() => { try { ac.abort(); } catch(_) {} }, 25000) : null;
+            try {
+                if (attempt > 0 && statusBtn) {
+                    statusBtn.innerText = 'Waking up server...';
+                }
+                const opts = ac ? Object.assign({}, fetchOpts, { signal: ac.signal }) : fetchOpts;
+                const res = await fetch(path, opts);
+                if (timer) clearTimeout(timer);
+                if ((res.status === 502 || res.status === 503 || res.status === 504) && attempt + 1 < maxAttempts) {
+                    await new Promise(r => setTimeout(r, 2000));
+                    continue;
+                }
+                let data = null;
+                try {
+                    data = await res.json();
+                } catch(_) {
+                    data = { ok: false, error: `Server returned HTTP ${res.status}` };
+                }
+                return { res, data };
+            } catch(err) {
+                if (timer) clearTimeout(timer);
+                if (attempt + 1 < maxAttempts) {
+                    if (statusBtn) statusBtn.innerText = 'Waking up server...';
+                    await new Promise(r => setTimeout(r, 1500));
+                    continue;
+                }
+                throw err;
+            }
+        }
+        throw new Error('Server did not respond');
+    }
+
     function requireAuthForAction(reasonMsg) {
         const hasSession = Boolean(currentUser || window.authToken || localStorage.getItem('omp_auth_token'));
         if (hasSession) return true;
@@ -10258,8 +10331,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             const modal = document.getElementById('authModal');
             if (!modal) return;
             _isInitialSetupMode = Boolean(isInitialOwnerSetup);
-            const errEl = document.getElementById('authErrorMsg');
-            if (errEl) { errEl.innerText = ''; errEl.style.display = 'none'; }
+            clearAllAuthBanners();
             const tabsRow = document.getElementById('authTabsRow');
             const authForm = document.getElementById('authForm');
             const recoveryBox = document.getElementById('authRecoveryContainer');
@@ -10279,7 +10351,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 if (tabsRow) tabsRow.style.display = 'flex';
                 if (guestBtn) guestBtn.style.display = 'block';
                 if (titleEl) titleEl.innerText = 'Millions of songs. Free on Rolmo.';
-                if (subEl) subEl.innerText = customSubtitle || 'Ad-free music. Pure shuffle. Synced everywhere.';
+                if (subEl) subEl.innerText = customSubtitle || 'Ad-free music. Synced everywhere.';
                 switchAuthTab('login', false);
                 const idInp = document.getElementById('authInputIdentifier');
                 const savedIdent = localStorage.getItem('rolmo_last_identifier') || '';
@@ -10351,11 +10423,15 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
 
     async function handleAuthSubmit(e) {
         if (e && e.preventDefault) e.preventDefault();
+        const errEl = document.getElementById('authErrorMsg');
+        const submitBtn = document.getElementById('authSubmitBtn');
+        const defaultLabel = activeAuthTab === 'register' ? 'Sign up free' : 'Log in';
         try {
-            const errEl = document.getElementById('authErrorMsg');
-            const submitBtn = document.getElementById('authSubmitBtn');
-            if (errEl) errEl.style.display = 'none';
-            if (submitBtn) submitBtn.disabled = true;
+            clearAllAuthBanners();
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerText = activeAuthTab === 'register' ? 'Creating account...' : 'Logging in...';
+            }
 
             const identifier = (document.getElementById('authInputIdentifier').value || '').trim();
             const password = (document.getElementById('authInputPassword').value || '').trim();
@@ -10363,13 +10439,12 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             if (activeAuthTab === 'register') {
                 const email = (document.getElementById('authInputEmail').value || '').trim();
                 const inviteKey = (document.getElementById('authInputInviteKey').value || '').trim();
-                const res = await fetch('/api/auth/register', {
+                const { res, data } = await authFetchWithWakeup('/api/auth/register', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username: identifier, email: email, password: password, invite_key: inviteKey })
-                });
-                const data = await res.json();
-                if (data.ok && data.token) {
+                }, submitBtn, defaultLabel);
+                if (res.ok && data && data.ok && data.token) {
                     authToken = data.token;
                     window.authToken = authToken;
                     localStorage.setItem('omp_auth_token', authToken);
@@ -10404,18 +10479,17 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                     }
                 } else {
                     if (errEl) {
-                        errEl.innerText = data.error || 'Registration failed';
+                        errEl.innerText = (data && (data.error || data.message)) || `Registration failed (HTTP ${res.status})`;
                         errEl.style.display = 'block';
                     }
                 }
             } else {
-                const res = await fetch('/api/auth/login', {
+                const { res, data } = await authFetchWithWakeup('/api/auth/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ identifier: identifier, password: password })
-                });
-                const data = await res.json();
-                if (data.ok && data.token) {
+                }, submitBtn, defaultLabel);
+                if (res.ok && data && data.ok && data.token) {
                     authToken = data.token;
                     window.authToken = authToken;
                     localStorage.setItem('omp_auth_token', authToken);
@@ -10453,32 +10527,34 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                     }
                 } else {
                     if (errEl) {
-                        errEl.innerText = data.error || 'Incorrect username or password.';
+                        errEl.innerText = (data && (data.error || data.message)) || `Login failed (HTTP ${res.status})`;
                         errEl.style.display = 'block';
                     }
                 }
             }
         } catch(err) {
-            const errEl = document.getElementById('authErrorMsg');
             if (errEl) {
-                errEl.innerText = 'Unable to connect right now. Please try again.';
+                errEl.innerText = (err && err.name === 'AbortError')
+                    ? 'Server took too long to respond. Please try again.'
+                    : ((err && err.message && !/failed to fetch/i.test(err.message)) ? err.message : 'Unable to reach Rolmo server right now. Check your connection and try again.');
                 errEl.style.display = 'block';
             }
         } finally {
-            const submitBtn = document.getElementById('authSubmitBtn');
-            if (submitBtn) submitBtn.disabled = false;
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerText = defaultLabel;
+            }
         }
     }
 
     function openForgotPasswordView() {
         try {
+            clearAllAuthBanners();
             const authForm = document.getElementById('authForm');
             const authTabs = document.getElementById('authTabLogin') ? document.getElementById('authTabLogin').parentElement : null;
             const recoveryBox = document.getElementById('authRecoveryContainer');
             const step1 = document.getElementById('recoveryStep1');
             const step2 = document.getElementById('recoveryStep2');
-            const errEl = document.getElementById('recoveryErrorMsg');
-            const succEl = document.getElementById('recoverySuccessMsg');
             const emailInp = document.getElementById('recoveryEmailInput');
 
             if (authForm) authForm.style.display = 'none';
@@ -10486,8 +10562,6 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             if (recoveryBox) recoveryBox.style.display = 'block';
             if (step1) step1.style.display = 'block';
             if (step2) step2.style.display = 'none';
-            if (errEl) errEl.style.display = 'none';
-            if (succEl) succEl.style.display = 'none';
 
             const curIdent = (document.getElementById('authInputIdentifier') ? document.getElementById('authInputIdentifier').value : '').trim();
             const savedIdent = (localStorage.getItem('rolmo_last_identifier') || '').trim();
@@ -10500,27 +10574,25 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
 
     function backToSignInView() {
         try {
+            clearAllAuthBanners();
             const authForm = document.getElementById('authForm');
             const authTabs = document.getElementById('authTabLogin') ? document.getElementById('authTabLogin').parentElement : null;
             const recoveryBox = document.getElementById('authRecoveryContainer');
-            const errEl = document.getElementById('authErrorMsg');
 
             if (authForm) authForm.style.display = 'block';
-            if (authTabs) authTabs.style.display = 'flex';
+            if (authTabs) authTabs.style.display = _isInitialSetupMode ? 'none' : 'flex';
             if (recoveryBox) recoveryBox.style.display = 'none';
-            if (errEl) errEl.style.display = 'none';
         } catch(e) {}
     }
 
     async function handleSendRecoveryOtp(isResend = false) {
+        const btn = document.getElementById('recoverySendOtpBtn');
+        const errEl = document.getElementById('recoveryErrorMsg');
+        const succEl = document.getElementById('recoverySuccessMsg');
         try {
+            clearAllAuthBanners();
             const emailInp = document.getElementById('recoveryEmailInput');
             const email = (emailInp ? emailInp.value : '').trim().toLowerCase();
-            const btn = document.getElementById('recoverySendOtpBtn');
-            const errEl = document.getElementById('recoveryErrorMsg');
-            const succEl = document.getElementById('recoverySuccessMsg');
-            if (errEl) errEl.style.display = 'none';
-            if (succEl) succEl.style.display = 'none';
 
             if (!email || !email.includes('@')) {
                 if (errEl) {
@@ -10535,19 +10607,13 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 btn.innerText = isResend ? 'Resending Code...' : 'Sending Recovery Code...';
             }
 
-            const res = await fetch('/api/auth/forgot-password', {
+            const { res, data } = await authFetchWithWakeup('/api/auth/forgot-password', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email })
-            });
-            const data = await res.json();
+            }, btn, 'Send Recovery Code');
 
-            if (btn) {
-                btn.disabled = false;
-                btn.innerText = 'Send Recovery Code';
-            }
-
-            if (data.ok) {
+            if (res.ok && data && data.ok) {
                 showToast('Verification code sent! Please check your email.');
                 const step1 = document.getElementById('recoveryStep1');
                 const step2 = document.getElementById('recoveryStep2');
@@ -10566,17 +10632,18 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 }
             } else {
                 if (errEl) {
-                    errEl.innerText = data.error || 'Failed to send recovery code.';
+                    errEl.innerText = (data && (data.error || data.message)) || `Failed to send recovery code (HTTP ${res.status}).`;
                     errEl.style.display = 'block';
                 }
             }
         } catch(err) {
-            const errEl = document.getElementById('recoveryErrorMsg');
             if (errEl) {
-                errEl.innerText = 'Unable to connect right now. Please try again.';
+                errEl.innerText = (err && err.name === 'AbortError')
+                    ? 'Server took too long to respond. Please try again.'
+                    : ((err && err.message && !/failed to fetch/i.test(err.message)) ? err.message : 'Unable to reach Rolmo server right now. Check your connection and try again.');
                 errEl.style.display = 'block';
             }
-            const btn = document.getElementById('recoverySendOtpBtn');
+        } finally {
             if (btn) {
                 btn.disabled = false;
                 btn.innerText = 'Send Recovery Code';
@@ -10585,18 +10652,16 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
     }
 
     async function handleResetPasswordSubmit() {
+        const btn = document.getElementById('recoveryResetSubmitBtn');
+        const errEl = document.getElementById('recoveryErrorMsg');
         try {
+            clearAllAuthBanners();
             const emailInp = document.getElementById('recoveryEmailInput');
             const email = (emailInp ? emailInp.value : '').trim().toLowerCase();
             const otpInp = document.getElementById('recoveryOtpInput');
             const otp = (otpInp ? otpInp.value : '').trim();
             const passInp = document.getElementById('recoveryNewPasswordInput');
             const newPassword = (passInp ? passInp.value : '').trim();
-            const btn = document.getElementById('recoveryResetSubmitBtn');
-            const errEl = document.getElementById('recoveryErrorMsg');
-            const succEl = document.getElementById('recoverySuccessMsg');
-            if (errEl) errEl.style.display = 'none';
-            if (succEl) succEl.style.display = 'none';
 
             if (!otp || otp.length < 6) {
                 if (errEl) {
@@ -10618,19 +10683,13 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 btn.innerText = 'Resetting Password...';
             }
 
-            const res = await fetch('/api/auth/reset-password', {
+            const { res, data } = await authFetchWithWakeup('/api/auth/reset-password', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email, otp, new_password: newPassword })
-            });
-            const data = await res.json();
+            }, btn, 'Reset Password');
 
-            if (btn) {
-                btn.disabled = false;
-                btn.innerText = 'Reset Password';
-            }
-
-            if (data.ok) {
+            if (res.ok && data && data.ok) {
                 showToast('🎉 Password reset successfully! Please log in.');
                 try { localStorage.setItem('rolmo_last_identifier', email); } catch(_) {}
                 backToSignInView();
@@ -10644,17 +10703,18 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 }
             } else {
                 if (errEl) {
-                    errEl.innerText = data.error || 'Failed to reset password.';
+                    errEl.innerText = (data && (data.error || data.message)) || `Failed to reset password (HTTP ${res.status}).`;
                     errEl.style.display = 'block';
                 }
             }
         } catch(err) {
-            const errEl = document.getElementById('recoveryErrorMsg');
             if (errEl) {
-                errEl.innerText = 'Unable to connect right now. Please try again.';
+                errEl.innerText = (err && err.name === 'AbortError')
+                    ? 'Server took too long to respond. Please try again.'
+                    : ((err && err.message && !/failed to fetch/i.test(err.message)) ? err.message : 'Unable to reach Rolmo server right now. Check your connection and try again.');
                 errEl.style.display = 'block';
             }
-            const btn = document.getElementById('recoveryResetSubmitBtn');
+        } finally {
             if (btn) {
                 btn.disabled = false;
                 btn.innerText = 'Reset Password';
@@ -17468,7 +17528,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 try { _syncEventSource.close(); } catch(_) {}
                 _syncEventSource = null;
             }
-            const url = '/api/sync/events?token=' + encodeURIComponent(window.authToken);
+            const url = resolveRolmoApiUrl('/api/sync/events?token=' + encodeURIComponent(window.authToken));
             const es = new EventSource(url);
             _syncEventSource = es;
 
