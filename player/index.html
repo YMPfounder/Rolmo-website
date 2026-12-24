@@ -4135,6 +4135,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                                 <select class="sort-select" id="librarySortSelect" onchange="onSortChange(this.value)" style="padding:4px 8px; font-size:11.5px; height:30px;">
                                     <option value="recent" selected>Recently Added (Newest First)</option>
                                     <option value="order">Oldest First (Playlist Order)</option>
+                                    <option value="custom">Custom Order</option>
                                     <option value="title">Title (A–Z)</option>
                                     <option value="title-desc">Title (Z–A)</option>
                                     <option value="artist">Artist (A–Z)</option>
@@ -4669,7 +4670,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                         <div style="background:var(--bg-card); border:1px solid var(--border-clr); border-radius:16px; padding:22px; margin-bottom:20px;">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
                                 <h3 style="font-size:15px; font-weight:700; margin:0; color:#fff;">💬 User Feedback Inbox</h3>
-                                <button onclick="loadOwnerFeedback()" class="btn" style="background:rgba(255,255,255,0.08); border:1px solid var(--border-clr); color:#fff; font-size:12px; padding:6px 12px; border-radius:8px; cursor:pointer;">🔄 Refresh</button>
+                                <button id="ownerFeedbackRefreshBtn" onclick="loadOwnerFeedback(true)" class="btn" style="background:rgba(255,255,255,0.08); border:1px solid var(--border-clr); color:#fff; font-size:12px; padding:6px 12px; border-radius:8px; cursor:pointer;">🔄 Refresh</button>
                             </div>
                             <div id="ownerFeedbackList" style="display:flex; flex-direction:column; gap:10px;">
                                 <div style="padding:24px; text-align:center; color:var(--text-muted);">Loading feedback...</div>
@@ -11445,23 +11446,30 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
     function _getOwnerFeedbackApiBase() {
         try {
             const h = String(window.location.hostname || '').toLowerCase();
-            if (h === 'localhost' || h === '127.0.0.1' || h === '') {
-                return 'https://rolmo.run.place';
+            if (h.endsWith('.onrender.com')) {
+                return '';
             }
         } catch(_) {}
-        return '';
+        return 'https://rolmo.onrender.com';
     }
 
-    async function loadOwnerFeedback() {
+    let _ownerFeedbackTimer = null;
+    async function loadOwnerFeedback(manual = false) {
         if (!isOwnerAccount()) return;
+        const refreshBtn = document.getElementById('ownerFeedbackRefreshBtn');
+        if (manual && refreshBtn) {
+            refreshBtn.disabled = true;
+            refreshBtn.innerText = '⏳ Refreshing...';
+        }
         try {
             const token = window.authToken || localStorage.getItem('omp_auth_token') || '';
             const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
             const base = _getOwnerFeedbackApiBase();
-            const res = await fetch(`${base}/api/owner/feedback`, { headers });
+            const res = await fetch(`${base}/api/owner/feedback?t=${Date.now()}`, { headers, cache: 'no-store' });
             if (!res.ok) {
                 const listEl = document.getElementById('ownerFeedbackList');
                 if (listEl) listEl.innerHTML = `<div style="padding:24px; text-align:center; color:#f87171;">Failed to load feedback (HTTP ${res.status}).</div>`;
+                if (manual && typeof showToast === 'function') showToast(`Failed to refresh feedback (HTTP ${res.status})`);
                 return;
             }
             const data = await res.json();
@@ -11477,32 +11485,48 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             const items = Array.isArray(data.feedback) ? data.feedback : [];
             if (items.length === 0) {
                 listEl.innerHTML = '<div style="padding:24px; text-align:center; color:var(--text-muted);">No feedback received yet.</div>';
-                return;
-            }
-            listEl.innerHTML = items.map(f => {
-                const dt = f.created_at ? new Date(f.created_at * 1000).toLocaleString() : '';
-                const stColor = f.status === 'resolved' ? '#34d399' : (f.status === 'unread' ? '#fbbf24' : '#94a3b8');
-                return `
-                    <div style="background:rgba(0,0,0,0.28); border:1px solid ${f.status === 'unread' ? 'rgba(251,191,36,0.35)' : 'var(--border-subtle)'}; border-radius:12px; padding:14px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                                <strong style="color:#fff; font-size:13.5px;">${escapeHtml(f.username || 'User')}</strong>
-                                <span style="background:rgba(16,185,129,0.16); color:var(--accent); font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:10px;">${escapeHtml(f.platform || 'Web')}</span>
-                                <span style="background:rgba(255,255,255,0.08); color:#e2e8f0; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:10px;">${escapeHtml(f.category || 'General')}</span>
-                                <span style="color:${stColor}; font-size:10.5px; font-weight:800; text-transform:uppercase;">${escapeHtml(f.status || 'unread')}</span>
+            } else {
+                listEl.innerHTML = items.map(f => {
+                    const dt = f.created_at ? new Date(f.created_at * 1000).toLocaleString() : '';
+                    const stColor = f.status === 'resolved' ? '#34d399' : (f.status === 'unread' ? '#fbbf24' : '#94a3b8');
+                    return `
+                        <div style="background:rgba(0,0,0,0.28); border:1px solid ${f.status === 'unread' ? 'rgba(251,191,36,0.35)' : 'var(--border-subtle)'}; border-radius:12px; padding:14px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                    <strong style="color:#fff; font-size:13.5px;">${escapeHtml(f.username || 'User')}</strong>
+                                    <span style="background:rgba(16,185,129,0.16); color:var(--accent); font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:10px;">${escapeHtml(f.platform || 'Web')}</span>
+                                    <span style="background:rgba(255,255,255,0.08); color:#e2e8f0; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:10px;">${escapeHtml(f.category || 'General')}</span>
+                                    <span style="color:${stColor}; font-size:10.5px; font-weight:800; text-transform:uppercase;">${escapeHtml(f.status || 'unread')}</span>
+                                </div>
+                                <span style="font-size:11px; color:var(--text-muted);">${escapeHtml(dt)}</span>
                             </div>
-                            <span style="font-size:11px; color:var(--text-muted);">${escapeHtml(dt)}</span>
+                            <div style="color:#e5e7eb; font-size:13px; line-height:1.5; white-space:pre-wrap; margin-bottom:10px;">${escapeHtml(f.message || '')}</div>
+                            <div style="display:flex; gap:8px; justify-content:flex-end;">
+                                ${f.status === 'unread' ? `<button onclick="updateFeedbackStatus(${f.id}, 'read')" style="background:rgba(255,255,255,0.08); border:1px solid var(--border-clr); color:#fff; font-size:11px; padding:4px 10px; border-radius:7px; cursor:pointer;">Mark Read</button>` : ''}
+                                ${f.status !== 'resolved' ? `<button onclick="updateFeedbackStatus(${f.id}, 'resolved')" style="background:rgba(16,185,129,0.18); border:1px solid rgba(16,185,129,0.4); color:#34d399; font-size:11px; padding:4px 10px; border-radius:7px; cursor:pointer;">✓ Resolve</button>` : ''}
+                                <button onclick="deleteOwnerFeedback(${f.id})" style="background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); color:#f87171; font-size:11px; padding:4px 10px; border-radius:7px; cursor:pointer;">Delete</button>
+                            </div>
                         </div>
-                        <div style="color:#e5e7eb; font-size:13px; line-height:1.5; white-space:pre-wrap; margin-bottom:10px;">${escapeHtml(f.message || '')}</div>
-                        <div style="display:flex; gap:8px; justify-content:flex-end;">
-                            ${f.status === 'unread' ? `<button onclick="updateFeedbackStatus(${f.id}, 'read')" style="background:rgba(255,255,255,0.08); border:1px solid var(--border-clr); color:#fff; font-size:11px; padding:4px 10px; border-radius:7px; cursor:pointer;">Mark Read</button>` : ''}
-                            ${f.status !== 'resolved' ? `<button onclick="updateFeedbackStatus(${f.id}, 'resolved')" style="background:rgba(16,185,129,0.18); border:1px solid rgba(16,185,129,0.4); color:#34d399; font-size:11px; padding:4px 10px; border-radius:7px; cursor:pointer;">✓ Resolve</button>` : ''}
-                            <button onclick="deleteOwnerFeedback(${f.id})" style="background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); color:#f87171; font-size:11px; padding:4px 10px; border-radius:7px; cursor:pointer;">Delete</button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        } catch(e) {}
+                    `;
+                }).join('');
+            }
+            if (!_ownerFeedbackTimer) {
+                _ownerFeedbackTimer = setInterval(() => {
+                    const fbPane = document.getElementById('ownerSubtabFeedback');
+                    if (fbPane && fbPane.offsetParent !== null) {
+                        loadOwnerFeedback(false);
+                    }
+                }, 15000);
+            }
+            if (manual && typeof showToast === 'function') showToast('Feedback refreshed');
+        } catch(e) {
+            if (manual && typeof showToast === 'function') showToast('Failed to refresh feedback');
+        } finally {
+            if (manual && refreshBtn) {
+                refreshBtn.disabled = false;
+                refreshBtn.innerText = '🔄 Refresh';
+            }
+        }
     }
 
     async function updateFeedbackStatus(id, status) {
@@ -11511,6 +11535,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             const base = _getOwnerFeedbackApiBase();
             await fetch(`${base}/api/owner/feedback/${id}`, {
                 method: 'PATCH',
+                cache: 'no-store',
                 headers: {
                     'Content-Type': 'application/json',
                     ...(token ? { 'Authorization': `Bearer ${token}` } : {})
@@ -11527,6 +11552,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             const base = _getOwnerFeedbackApiBase();
             await fetch(`${base}/api/owner/feedback/${id}`, {
                 method: 'DELETE',
+                cache: 'no-store',
                 headers: token ? { 'Authorization': `Bearer ${token}` } : {}
             });
             await loadOwnerFeedback();
@@ -12043,8 +12069,8 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
     function getPlaylistSortPref() {
         try {
             const key = getCurrentPlaylistSortKey();
-            const val = getUserPref(key) || getUserPref('sortOrder_global') || 'custom';
-            return (val === 'custom') ? 'recent' : val;
+            const val = getUserPref(key) || getUserPref('sortOrder_global') || 'recent';
+            return val;
         } catch(e) {
             return 'recent';
         }
@@ -12053,7 +12079,6 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
     function savePlaylistSortPref(val) {
         try {
             if (!val) return;
-            if (val === 'custom') val = 'recent';
             const key = getCurrentPlaylistSortKey();
             setUserPref(key, val);
             setUserPref('sortOrder_global', val);
@@ -16314,6 +16339,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 tr.playlist_positions[playlistName] = numPos;
             } else {
                 tr.sort_order = numPos;
+                tr.position = numPos;
             }
         });
     }
@@ -16342,6 +16368,9 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
         _mutationVersion++;
         _lastLocalMoveTimestamp = Date.now();
         _syncServerPositions(scope, playlistName, optimisticMap);
+        if (typeof savePlaylistSortPref === 'function') savePlaylistSortPref('custom');
+        const sortSelNow = document.getElementById('librarySortSelect');
+        if (sortSelNow) sortSelNow.value = 'custom';
         renderLibrary();
         if (typeof buildSidebarPlaylists === 'function') buildSidebarPlaylists();
 
@@ -16351,8 +16380,10 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 const token = window.authToken || localStorage.getItem('omp_auth_token') || '';
                 const moveHeaders = { 'Content-Type': 'application/json' };
                 if (token) moveHeaders['Authorization'] = 'Bearer ' + token;
-                const res = await fetch('/api/track/move_position', {
+                const moveBase = (typeof _getOwnerFeedbackApiBase === 'function') ? _getOwnerFeedbackApiBase() : 'https://rolmo.onrender.com';
+                const res = await fetch(`${moveBase}/api/track/move_position`, {
                     method: 'POST',
+                    cache: 'no-store',
                     headers: moveHeaders,
                     body: JSON.stringify({
                         track_id: trackToMove.id,
