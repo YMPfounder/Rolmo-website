@@ -5984,14 +5984,16 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
         const getAdded = (obj) => getTrackAddedAtMs(obj.t || obj, scopeFilter);
         const getManualPos = (obj) => {
             const tr = obj.t || obj;
+            let raw = 0;
             if (scopeFilter === '__LIKED__') {
-                return Number(tr.liked_order ?? tr.sort_order ?? tr.id ?? 0);
-            }
-            if (scopeFilter && scopeFilter !== '__LOCAL_FILES__' && typeof getPlaylistPosition === 'function') {
+                raw = Number(tr.liked_order ?? tr.sort_order ?? 0);
+            } else if (scopeFilter && scopeFilter !== '__LOCAL_FILES__' && typeof getPlaylistPosition === 'function') {
                 const p = getPlaylistPosition(tr, scopeFilter);
-                if (p != null) return p;
+                raw = p != null ? Number(p) : Number(tr.position ?? tr.sort_order ?? 0);
+            } else {
+                raw = Number(tr.position ?? tr.sort_order ?? 0);
             }
-            return Number(tr.position ?? tr.sort_order ?? tr.id ?? 0);
+            return (isFinite(raw) && raw > 0) ? raw : 999999999;
         };
 
         if (sortVal === 'custom') {
@@ -5999,6 +6001,9 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 const pa = getManualPos(a);
                 const pb = getManualPos(b);
                 if (pa !== pb) return pa - pb;
+                const ta = getAdded(a);
+                const tb = getAdded(b);
+                if (tb !== ta) return tb - ta;
                 return getTrackId(a) - getTrackId(b);
             });
         } else if (sortVal === 'recent') {
@@ -10050,6 +10055,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                     if (pendingModal) pendingModal.style.display = 'none';
                     if (revokedModal) revokedModal.style.display = 'none';
                     checkOnlineStatus();
+                    if (typeof sendDeviceHeartbeat === 'function') sendDeviceHeartbeat();
                     if (typeof tracks !== 'undefined' && Array.isArray(tracks) && (tracks.length === 0 || userChanged) && typeof loadTracks === 'function') {
                         loadTracks({ forceRetryReset: true }).catch(() => {});
                     }
@@ -11341,6 +11347,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
         } catch(e) {}
     }
 
+    let _ownerLiveTimer = null;
     async function loadOwnerLive() {
         try {
             const token = window.authToken || localStorage.getItem('omp_auth_token') || '';
@@ -11348,11 +11355,17 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             const queryParam = token ? `?token=${encodeURIComponent(token)}` : '';
             const res = await fetch('/api/owner/live' + queryParam, { headers });
             const data = await res.json();
-            if (!data.ok) return;
+            const tbody = document.getElementById('ownerLiveDevicesBody');
+            if (!res.ok || !data || !data.ok) {
+                if (tbody) {
+                    const errTxt = (data && (data.error || data.message)) || `HTTP ${res.status}`;
+                    tbody.innerHTML = `<tr><td colspan="5" style="padding:24px; text-align:center; color:#f87171;">Could not load live devices: ${escapeHtml(errTxt)}</td></tr>`;
+                }
+                return;
+            }
             const liveEl = document.getElementById('statLiveOnline');
             const platEl = document.getElementById('statLivePlatforms');
             const badgeEl = document.getElementById('ownerLiveSummaryBadge');
-            const tbody = document.getElementById('ownerLiveDevicesBody');
             const plats = data.platforms || {};
             if (liveEl) liveEl.innerText = `${data.online_users_count || 0}`;
             if (platEl) platEl.innerText = `${data.online_devices_count || 0} devices • Android: ${plats.android || 0} • PC/Web: ${plats.windows_web || 0}`;
@@ -11372,6 +11385,14 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                         </tr>
                     `).join('');
                 }
+            }
+            if (!_ownerLiveTimer) {
+                _ownerLiveTimer = setInterval(() => {
+                    const livePane = document.getElementById('ownerTabLive');
+                    if (livePane && livePane.offsetParent !== null) {
+                        loadOwnerLive();
+                    }
+                }, 10000);
             }
         } catch(e) {}
     }
@@ -12022,7 +12043,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
     function getPlaylistSortPref() {
         try {
             const key = getCurrentPlaylistSortKey();
-            const val = getUserPref(key) || getUserPref('sortOrder_global') || 'recent';
+            const val = getUserPref(key) || getUserPref('sortOrder_global') || 'custom';
             return (val === 'custom') ? 'recent' : val;
         } catch(e) {
             return 'recent';
@@ -16347,13 +16368,18 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                     throw new Error((data && (data.message || data.error)) || `HTTP ${res.status}`);
                 }
                 _lastLocalMoveTimestamp = Date.now();
+                window._rolmoTracksEtag = '';
                 if (data.positions) {
                     _syncServerPositions(scope, playlistName, data.positions);
                 }
+                if (typeof savePlaylistSortPref === 'function') savePlaylistSortPref('custom');
+                const sortSelEl = document.getElementById('librarySortSelect');
+                if (sortSelEl) sortSelEl.value = 'custom';
                 if (nextSeq === _moveSeqByScope.get(scopeKey) && moveViewGen === (window._rolmoViewGen || 0)) {
                     renderLibrary();
                     if (typeof buildSidebarPlaylists === 'function') buildSidebarPlaylists();
                     showToast(`Moved to #${visualTarget}`);
+                    loadTracks({ forceFull: true, forceDuringMutation: true }).catch(() => {});
                 }
             } catch (err) {
                 console.error('[Rolmo] Move position failed:', err);
@@ -17583,20 +17609,22 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
     }
 
     async function sendDeviceHeartbeat() {
-        if (!window.authToken) return;
+        const tok = window.authToken || localStorage.getItem('omp_auth_token') || '';
+        if (!tok) return;
         try {
             const currentT = (currentIndex >= 0 && tracks[currentIndex]) ? tracks[currentIndex] : null;
             const isPlaying = Boolean(audio && !audio.paused && !audio.ended && audio.currentTime > 0);
+            const isDesk = (typeof isNativeDesktopApp === 'function' && isNativeDesktopApp());
             await fetch('/api/devices/heartbeat', {
                 method: 'POST',
                 headers: {
-                    'Authorization': 'Bearer ' + window.authToken,
+                    'Authorization': 'Bearer ' + tok,
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
                     device_id: _ympDeviceId,
-                    device_name: 'Windows PC',
-                    platform: 'desktop',
+                    device_name: isDesk ? 'Windows PC' : 'Web Browser',
+                    platform: isDesk ? 'desktop' : 'web',
                     is_playing: isPlaying,
                     track_id: currentT ? currentT.id : null
                 })
