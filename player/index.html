@@ -1706,7 +1706,9 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        width: 230px;
+        width: clamp(145px, 20vw, 230px);
+        min-width: 0;
+        flex-shrink: 1;
         cursor: pointer;
     }
     .pb-thumb {
@@ -1902,7 +1904,14 @@
     .pb-right {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+    @media (max-width: 1020px) {
+        .player-bar { padding: 0 12px; gap: 10px; }
+        .pb-buttons { gap: 10px; }
+        .pb-right { gap: 4px; }
+        #volSlider { width: 54px !important; }
     }
 
     /* MODAL */
@@ -6101,6 +6110,33 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
         };
     })();
 
+    function cleanArtistDisplay(name) {
+        return String(name || '')
+            .replace(/\s*[-–—]\s*topic\b/gi, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+    }
+
+    function _clearPlayerLoadingLabel() {
+        try {
+            if (typeof isTrackSwitching !== 'undefined') isTrackSwitching = false;
+            const barArtist = document.getElementById('barArtist');
+            if (barArtist && barArtist.innerText && barArtist.innerText.startsWith('⏳ Loading:')) {
+                const t = (typeof currentIndex === 'number' && currentIndex >= 0 && Array.isArray(tracks) && tracks[currentIndex]) ? tracks[currentIndex] : null;
+                if (t && typeof updateActiveTrackLabels === 'function') {
+                    updateActiveTrackLabels(t, currentIndex, false);
+                } else {
+                    barArtist.innerText = cleanArtistDisplay(barArtist.innerText.replace(/^⏳ Loading:\s*/, ''));
+                }
+            }
+            const mobArtist = document.getElementById('mob-mp-artist');
+            if (mobArtist && mobArtist.textContent && mobArtist.textContent.startsWith('⏳ Loading:')) {
+                const t = (typeof currentIndex === 'number' && currentIndex >= 0 && Array.isArray(tracks) && tracks[currentIndex]) ? tracks[currentIndex] : null;
+                mobArtist.textContent = t ? cleanArtistDisplay(t.artist || 'Unknown Artist') : cleanArtistDisplay(mobArtist.textContent.replace(/^⏳ Loading:\s*/, ''));
+            }
+        } catch(_) {}
+    }
+
     function apiFetch(url, opts) {
         return fetch(url, opts);
     }
@@ -6196,9 +6232,9 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
         let trackSwitchId = null;
         let videoToggleT0 = 0;
 
+        // Always start hidden on launch; reset any stale rolmo_diag flag
         try {
-            const qs = new URLSearchParams(window.location.search || '');
-            enabled = (localStorage.getItem('rolmo_diag') === '1') || (qs.get('diag') === '1');
+            if (localStorage.getItem('rolmo_diag')) localStorage.removeItem('rolmo_diag');
         } catch(_) {}
 
         function _ensurePanel() {
@@ -6265,6 +6301,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
         }
 
         function markAudioReady(trackId, source) {
+            if (typeof _clearPlayerLoadingLabel === 'function') _clearPlayerLoadingLabel();
             if (trackSwitchId && trackId != null && String(trackId) !== trackSwitchId) return;
             const ms = trackSwitchT0 ? Math.round(performance.now() - trackSwitchT0) : 0;
             log('audio_ready', { id: trackId, ms, source: source || 'unknown' });
@@ -6294,7 +6331,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 const nextT = (nextIdx >= 0 && tracks[nextIdx]) ? tracks[nextIdx].title : null;
                 log('shuffle_audit', {
                     reason,
-                    algo: shuffleMode === 0 ? 'sequential' : (shuffleMode === 2 ? 'fisher_yates_interleave' : 'fisher_yates'),
+                    algo: shuffleMode === 0 ? 'sequential' : (shuffleMode === 2 ? 'fisher_yates_pure' : 'smart_shuffle'),
                     shuffleMode,
                     currentIndex,
                     queuePos: pos,
@@ -6307,28 +6344,18 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
         }
 
         function toggle(force) {
+            const isOwner = (typeof isOwnerAccount === 'function') && isOwnerAccount();
+            if (!isOwner) {
+                enabled = false;
+                try { localStorage.removeItem('rolmo_diag'); } catch(_) {}
+                _render();
+                return false;
+            }
             enabled = (typeof force === 'boolean') ? force : !enabled;
-            try { localStorage.setItem('rolmo_diag', enabled ? '1' : '0'); } catch(_) {}
             _ensurePanel();
             _render();
             if (enabled) auditShuffle('diag_opened');
             return enabled;
-        }
-
-        document.addEventListener('keydown', (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'D' || e.key === 'd')) {
-                e.preventDefault();
-                const on = toggle();
-                if (typeof showToast === 'function') showToast(on ? 'Diagnostics ON (Ctrl+Shift+D)' : 'Diagnostics OFF');
-            }
-        });
-
-        if (enabled) {
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', _render, { once: true });
-            } else {
-                setTimeout(_render, 0);
-            }
         }
 
         return {
@@ -6343,6 +6370,33 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             getEvents: () => [...events]
         };
     })();
+
+    function cleanArtistDisplay(name) {
+        return String(name || '')
+            .replace(/\s*[-–—]\s*topic\b/gi, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+    }
+
+    function _clearPlayerLoadingLabel() {
+        try {
+            if (typeof isTrackSwitching !== 'undefined') isTrackSwitching = false;
+            const barArtist = document.getElementById('barArtist');
+            if (barArtist && barArtist.innerText && barArtist.innerText.startsWith('⏳ Loading:')) {
+                const t = (typeof currentIndex === 'number' && currentIndex >= 0 && Array.isArray(tracks) && tracks[currentIndex]) ? tracks[currentIndex] : null;
+                if (t && typeof updateActiveTrackLabels === 'function') {
+                    updateActiveTrackLabels(t, currentIndex, false);
+                } else {
+                    barArtist.innerText = cleanArtistDisplay(barArtist.innerText.replace(/^⏳ Loading:\s*/, ''));
+                }
+            }
+            const mobArtist = document.getElementById('mob-mp-artist');
+            if (mobArtist && mobArtist.textContent && mobArtist.textContent.startsWith('⏳ Loading:')) {
+                const t = (typeof currentIndex === 'number' && currentIndex >= 0 && Array.isArray(tracks) && tracks[currentIndex]) ? tracks[currentIndex] : null;
+                mobArtist.textContent = t ? cleanArtistDisplay(t.artist || 'Unknown Artist') : cleanArtistDisplay(mobArtist.textContent.replace(/^⏳ Loading:\s*/, ''));
+            }
+        } catch(_) {}
+    }
 
     function teardownVideoModeImmediate(reason = 'track_change') {
         const wasVideo = (currentMediaMode === 'video') || Boolean(window._ytActiveMode) ||
@@ -8076,10 +8130,17 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
     [audio, preloadAudio].filter(Boolean).forEach((deck) => {
         if (deck._ympWdEventsBound) return;
         deck._ympWdEventsBound = true;
-        deck.addEventListener('playing', () => { if (deck === audio) _ympSyncPlayPauseBtn('pause'); });
+        deck.addEventListener('canplay', () => { if (deck === audio) _clearPlayerLoadingLabel(); });
+        deck.addEventListener('playing', () => {
+            if (deck === audio) {
+                _ympSyncPlayPauseBtn('pause');
+                _clearPlayerLoadingLabel();
+            }
+        });
         deck.addEventListener('timeupdate', () => {
             if (deck === audio && !audio.paused && !audio.ended && (audio.currentTime || 0) > 0) {
                 _ympSyncPlayPauseBtn('pause');
+                _clearPlayerLoadingLabel();
             }
         });
         deck.addEventListener('pause', () => { if (deck === audio) _ympSyncPlayPauseBtn(); });
@@ -9305,7 +9366,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                         <div style="width:34px; height:34px; border-radius:6px; background:rgba(0,230,118,0.12); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; overflow:hidden;">${cov}</div>
                         <div style="min-width:0; flex:1; overflow:hidden;">
                             <div style="font-size:13px; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.title || '')}</div>
-                            <div style="font-size:11.5px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.artist || '')}${item.album ? ' • ' + escapeHtml(item.album) : ''}</div>
+                            <div style="font-size:11.5px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(cleanArtistDisplay(item.artist || ''))}${item.album ? ' • ' + escapeHtml(item.album) : ''}</div>
                         </div>
                     </div>
                 `;
@@ -11773,10 +11834,10 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 showToast(`User ${action === 'approve' ? 'approved' : 'revoked'} successfully`);
                 await loadOwnerData();
             } else {
-                alert(data.error || 'Failed to update user status');
+                showToast(data.error || 'Failed to update user status');
             }
         } catch(e) {
-            alert(e.message);
+            showToast(e.message);
         }
     }
 
@@ -11799,10 +11860,10 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 showToast('🔑 Key generated: ' + data.key);
                 await loadOwnerKeys();
             } else {
-                alert(data.error || 'Failed to generate key');
+                showToast(data.error || 'Failed to generate key');
             }
         } catch(e) {
-            alert(e.message);
+            showToast(e.message);
         }
     }
 
@@ -11908,10 +11969,10 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 showToast('Access permission updated');
                 await loadOwnerData();
             } else {
-                alert(data.error || 'Failed to update user');
+                showToast(data.error || 'Failed to update user');
             }
         } catch(e) {
-            alert(e.message);
+            showToast(e.message);
         }
     }
 
@@ -11932,10 +11993,10 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 showToast(isBanned ? 'User banned' : 'User unbanned');
                 await loadOwnerData();
             } else {
-                alert(data.error || 'Failed to update ban status');
+                showToast(data.error || 'Failed to update ban status');
             }
         } catch(e) {
-            alert(e.message);
+            showToast(e.message);
         }
     }
 
@@ -11956,10 +12017,10 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 window.siteConfig = data.config;
                 applySiteConfig(data.config);
             } else {
-                alert(data.error || 'Failed to update config');
+                showToast(data.error || 'Failed to update config');
             }
         } catch(e) {
-            alert(e.message);
+            showToast(e.message);
         }
     }
 
@@ -11981,10 +12042,10 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 window.siteConfig = data.config;
                 applySiteConfig(data.config);
             } else {
-                alert(data.error || 'Failed to save announcement');
+                showToast(data.error || 'Failed to save announcement');
             }
         } catch(e) {
-            alert(e.message);
+            showToast(e.message);
         }
     }
 
@@ -12641,7 +12702,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 return;
             }
 
-            const rawArtist = (t.artist || 'Unknown Artist').trim();
+            const rawArtist = cleanArtistDisplay(t.artist || 'Unknown Artist') || 'Unknown Artist';
             const albumName = (t.album || 'Single').trim();
             if (albumBadge) albumBadge.innerText = albumName || 'Single';
 
@@ -12721,7 +12782,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 <div class="q-thumb">${tCover}</div>
                 <div class="q-info">
                     <div class="q-title" style="${isNowPlaying ? 'color:var(--accent); font-weight:700;' : ''}">${escapeHtml(t.title || 'Untitled')}</div>
-                    <div class="q-artist">${escapeHtml(t.artist || 'Unknown')}</div>
+                    <div class="q-artist">${escapeHtml(cleanArtistDisplay(t.artist || 'Unknown') || 'Unknown')}</div>
                 </div>
                 <div class="q-dur">${escapeHtml(t.duration || '--:--')}</div>
                 <button class="q-more-btn" title="More options" aria-label="More options" onclick="event.stopPropagation(); openTrackMenu(event, ${trackIdx}, 'queue');">•••</button>
@@ -13059,7 +13120,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             updatePlayerPanelsVisibility(hasTrack);
 
             const title = t ? (t.title || 'Playing Track') : 'No Track Selected';
-            const artist = t ? (t.artist || 'Rolmo Player') : 'Ready to play';
+            const artist = t ? (cleanArtistDisplay(t.artist || '') || 'Rolmo Player') : 'Ready to play';
             const album = t ? (t.album || 'My Playlist') : '';
             const ico = (typeof idx === 'number' && idx >= 0) ? CARD_ICONS[idx % CARD_ICONS.length] : '🎵';
 
@@ -15659,7 +15720,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                                 <div class="song-thumb">${thumbContent}</div>
                                 <div class="song-text">
                                     <div class="song-title">${cachedBadge}${escapeHtml(t.title || 'Untitled')}</div>
-                                    <div class="song-artist">${escapeHtml(t.artist || 'Unknown')}</div>
+                                    <div class="song-artist">${escapeHtml(cleanArtistDisplay(t.artist || '') || 'Unknown')}</div>
                                 </div>
                             </div>
                         </td>
@@ -18757,7 +18818,8 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
         if (vc) vc.classList.remove('no-mini-player');
 
         const title = t.title || 'Playing Track';
-        const artist = isLoading ? `⏳ Loading: ${t.artist || 'Rolmo'}` : (t.artist || 'Unknown Artist');
+        const cleanArt = cleanArtistDisplay(t.artist || '') || 'Unknown Artist';
+        const artist = isLoading ? `⏳ Loading: ${cleanArtistDisplay(t.artist || '') || 'Rolmo'}` : cleanArt;
         const ytPlayingNow = Boolean(currentMediaMode === 'video' && window._ytActiveMode && window._ytPlayer && typeof window._ytPlayer.getPlayerState === 'function' && window._ytPlayer.getPlayerState() === 1);
         const isPlaying = Boolean(ytPlayingNow || (currentMediaMode === 'video' && videoPlayer && !videoPlayer.paused) || (audio && !audio.paused && !audio.ended) || isTrackSwitching);
         const isFav = Number(t.is_favorite) === 1;
@@ -21367,7 +21429,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
     document.addEventListener('keydown', (e) => {
         if (typeof currentMediaMode === 'undefined' || currentMediaMode !== 'video') return;
         const tag = (e.target && e.target.tagName || '').toLowerCase();
-        if (tag === 'input' || tag === 'textarea' || (e.target && e.target.isContentEditable)) return;
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) return;
 
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
             e.preventDefault();
@@ -21639,7 +21701,7 @@ window.__rolmoRecoverInit = true;
     document.addEventListener('keydown', (e) => {
         if (typeof currentMediaMode === 'undefined' || currentMediaMode !== 'video') return;
         const tag = (e.target && e.target.tagName || '').toLowerCase();
-        if (tag === 'input' || tag === 'textarea' || (e.target && e.target.isContentEditable)) return;
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) return;
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
 
         const delta = e.key === 'ArrowRight' ? 5 : -5;
@@ -21663,7 +21725,7 @@ window.__rolmoRecoverInit = true;
     window.addEventListener('keydown', (e) => {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         const tag = (e.target && e.target.tagName || '').toLowerCase();
-        if (tag === 'input' || tag === 'textarea' || (e.target && e.target.isContentEditable)) return;
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) return;
         if (e.key === 't' || e.key === 'T' || e.code === 'KeyT') {
             e.stopImmediatePropagation();
         }
