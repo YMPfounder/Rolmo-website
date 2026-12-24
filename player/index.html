@@ -4111,7 +4111,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                         <div class="empty-box">
                             <div class="empty-circle">💿</div>
                             <h3>No Songs Yet</h3>
-                            <p style="color:var(--text-muted); font-size:13px;">Your library starts clean. Import a Spotify playlist or scan a local music folder in exact 1→N order.</p>
+                            <p style="color:var(--text-muted); font-size:13px;">Your library starts clean. Import a playlist link (YouTube, JioSaavn, or music link), paste a song list, or scan a local music folder in exact 1→N order.</p>
                             <button class="btn-primary" onclick="openImportModal()">+ Import Music</button>
                         </div>
                         <div class="empty-box">
@@ -4864,7 +4864,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
 
         <div class="pb-center">
             <div class="pb-buttons">
-                <button class="ctrl-btn" id="shuffleBtn" onclick="cycleShuffleMode()" title="Shuffle: Off (Exact Order)">
+                <button class="ctrl-btn" id="shuffleBtn" onclick="cycleShuffleMode()" title="Rolmo Smart Shuffle">
                     <svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
                     <span class="ctrl-badge">⇄</span>
                 </button>
@@ -5144,17 +5144,18 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
 <div class="modal-backdrop" id="importModal">
     <div class="modal-card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <h3 style="margin:0;">+ Import Music / Append Playlists</h3>
+            <h3 style="margin:0;">+ Import Playlist / Song List</h3>
             <div style="display:flex; align-items:center; gap:6px;">
                 <button class="ctrl-btn" onclick="minimizeImportModal()" title="Minimize Import" style="font-size:15px; width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; border-radius:6px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08); color:var(--text-muted); cursor:pointer;">—</button>
                 <button class="ctrl-btn" onclick="closeImportModal()" title="Close" style="font-size:15px; width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; border-radius:6px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08); color:var(--text-muted); cursor:pointer;">✕</button>
             </div>
         </div>
         <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
-            Paste one or more Spotify Playlist URLs (one per line) or scan a local music folder in exact 1→N order.
+            Paste any playlist link (YouTube, JioSaavn, or music link) or a plain Song - Artist list (one per line) in exact 1→N order.
         </p>
-        <label style="font-size:12px; font-weight:600;">Option 1: Spotify Playlist / Track URL(s)</label>
-        <textarea id="spotifyUrlInput" class="modal-input" rows="3" placeholder="https://open.spotify.com/playlist/..."></textarea>
+        <label style="font-size:12px; font-weight:600;">Option 1: Playlist URL(s) or Song - Artist List</label>
+        <textarea id="spotifyUrlInput" class="modal-input" rows="3" placeholder="https://youtube.com/playlist?list=... or Song - Artist (one per line)"></textarea>
+        <input type="text" id="importPlaylistNameInput" class="modal-input" style="margin-bottom:10px;" placeholder="Playlist name (optional, for pasted song lists)">
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px; cursor:pointer;">
             <input type="checkbox" id="importAsLikedCheckbox" style="accent-color:var(--accent); width:16px; height:16px; cursor:pointer;">
             <label for="importAsLikedCheckbox" style="font-size:12.5px; color:#fff; cursor:pointer; user-select:none;">Import directly to Liked Songs</label>
@@ -9840,23 +9841,23 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
         });
 
         if (shuffleMode === 0) {
-            btn.title = "Shuffle OFF: Playing in Exact Order (1, 2, 3...)";
+            btn.title = "Shuffle: Off (Exact Order)";
             if (pill) pill.innerText = "Order: 1→N";
             if (desc) desc.innerText = "Order Play (1, 2, 3... as imported)";
             const b0 = document.getElementById('badgeMode0');
             if (b0) b0.className = 'pill active';
         } else if (shuffleMode === 1) {
             btn.classList.add('state-1');
-            btn.title = "Normal Shuffle ON (Random Order)";
-            if (pill) pill.innerText = "Shuffle: Normal";
-            if (desc) desc.innerText = "Normal Shuffle (Random song order)";
+            btn.title = "Rolmo Smart Shuffle (Artist Spacing + Fresh Mix)";
+            if (pill) pill.innerText = "Smart Shuffle";
+            if (desc) desc.innerText = "Smart Shuffle (Artist spacing & fresh picks)";
             const b1 = document.getElementById('badgeMode1');
             if (b1) b1.className = 'pill active';
         } else if (shuffleMode === 2) {
             btn.classList.add('state-2');
-            btn.title = "Interleave Shuffle ON (Alternating Playlists/Albums)";
-            if (pill) pill.innerText = "Shuffle: Interleave ⇄";
-            if (desc) desc.innerText = "Interleave Shuffle (Alternating Playlists)";
+            btn.title = "Pure Shuffle (Strict Random)";
+            if (pill) pill.innerText = "Pure Shuffle";
+            if (desc) desc.innerText = "Pure Shuffle (Strict random order)";
             const b2 = document.getElementById('badgeMode2');
             if (b2) b2.className = 'pill active';
         }
@@ -12069,15 +12070,93 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
         return a;
     }
 
+    const _ROLMO_RECENT_IDS_KEY = 'rolmo_recent_played_ids';
+    const _ROLMO_WEIGHTS_KEY = 'rolmo_track_weights';
     let recentPlayedCooldownKeys = [];
+
+    function _loadRecentPlayedIds() {
+        try {
+            const raw = localStorage.getItem(_ROLMO_RECENT_IDS_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr.map(String) : [];
+        } catch(_) { return []; }
+    }
+
+    function _recordRecentPlayedId(trackId) {
+        if (trackId === undefined || trackId === null || trackId === '') return;
+        const idStr = String(trackId);
+        try {
+            let arr = _loadRecentPlayedIds().filter(x => x !== idStr);
+            arr.push(idStr);
+            if (arr.length > 40) arr = arr.slice(arr.length - 40);
+            localStorage.setItem(_ROLMO_RECENT_IDS_KEY, JSON.stringify(arr));
+        } catch(_) {}
+    }
+
+    function _loadTrackWeights() {
+        try {
+            const raw = localStorage.getItem(_ROLMO_WEIGHTS_KEY);
+            const obj = raw ? JSON.parse(raw) : {};
+            return (obj && typeof obj === 'object') ? obj : {};
+        } catch(_) { return {}; }
+    }
+
+    function _recordTrackOutcome(trackId, { isQuickSkip = false, isFullPlay = false } = {}) {
+        if (trackId === undefined || trackId === null || trackId === '') return;
+        const idStr = String(trackId);
+        try {
+            const weights = _loadTrackWeights();
+            const cur = weights[idStr] || { skips: 0, plays: 0 };
+            if (isQuickSkip) cur.skips = Math.min(50, (Number(cur.skips) || 0) + 1);
+            if (isFullPlay) cur.plays = Math.min(100, (Number(cur.plays) || 0) + 1);
+            weights[idStr] = cur;
+            const keys = Object.keys(weights);
+            if (keys.length > 500) {
+                for (let i = 0; i < keys.length - 500; i++) delete weights[keys[i]];
+            }
+            localStorage.setItem(_ROLMO_WEIGHTS_KEY, JSON.stringify(weights));
+        } catch(_) {}
+    }
 
     function _recordRecentCooldownKey(ck) {
         if (!ck) return;
         recentPlayedCooldownKeys = recentPlayedCooldownKeys.filter(k => k !== ck);
         recentPlayedCooldownKeys.push(ck);
-        if (recentPlayedCooldownKeys.length > 10) {
-            recentPlayedCooldownKeys = recentPlayedCooldownKeys.slice(recentPlayedCooldownKeys.length - 10);
+        if (recentPlayedCooldownKeys.length > 40) {
+            recentPlayedCooldownKeys = recentPlayedCooldownKeys.slice(recentPlayedCooldownKeys.length - 40);
         }
+    }
+
+    function _smartShuffleOrder(indices, anchorIdx = -1) {
+        if (indices.length <= 2) return _fisherYates(indices);
+        const recentSet = new Set(_loadRecentPlayedIds());
+        const weights = _loadTrackWeights();
+        const fresh = [];
+        const cooled = [];
+        for (const idx of indices) {
+            const t = tracks[idx];
+            const tid = t && t.id != null ? String(t.id) : '';
+            if (tid && recentSet.has(tid)) cooled.push(idx);
+            else fresh.push(idx);
+        }
+        const _weightedGroupShuffle = (group, groupAnchor) => {
+            if (group.length <= 2) return _fisherYates(group);
+            const scored = _fisherYates(group).map(idx => {
+                const t = tracks[idx];
+                const tid = t && t.id != null ? String(t.id) : '';
+                const w = tid ? weights[tid] : null;
+                const plays = w ? (Number(w.plays) || 0) : 0;
+                const skips = w ? (Number(w.skips) || 0) : 0;
+                const bias = Math.max(-0.35, Math.min(0.35, (plays * 0.06) - (skips * 0.12)));
+                return { idx, score: Math.random() - bias };
+            });
+            scored.sort((a, b) => a.score - b.score);
+            return _artistSpacedShuffle(scored.map(s => s.idx), groupAnchor);
+        };
+        const freshShuffled = _weightedGroupShuffle(fresh, anchorIdx);
+        const lastFresh = freshShuffled.length > 0 ? freshShuffled[freshShuffled.length - 1] : anchorIdx;
+        const cooledShuffled = _weightedGroupShuffle(cooled, lastFresh);
+        return [...freshShuffled, ...cooledShuffled];
     }
 
     function _primaryArtistKey(idx) {
@@ -12212,27 +12291,10 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             const canAnchor = currentIndex >= 0 && scoped.includes(currentIndex);
             const rest = scoped.filter(i => i !== currentIndex);
             if (shuffleMode === 2) {
-                const buckets = {};
-                _fisherYates(rest).forEach(idx => {
-                    const alb = ((tracks[idx] && tracks[idx].album) || 'Unknown').trim();
-                    if (!buckets[alb]) buckets[alb] = [];
-                    buckets[alb].push(idx);
-                });
-                const interleaved = [];
-                const keys = _fisherYates(Object.keys(buckets));
-                let added = true;
-                while (added) {
-                    added = false;
-                    for (const k of keys) {
-                        if (buckets[k].length > 0) {
-                            interleaved.push(buckets[k].shift());
-                            added = true;
-                        }
-                    }
-                }
-                shuffleOrder = canAnchor ? [currentIndex, ...interleaved] : interleaved;
+                const pure = _fisherYates(rest);
+                shuffleOrder = canAnchor ? [currentIndex, ...pure] : pure;
             } else {
-                const shuffled = _artistSpacedShuffle(rest, canAnchor ? currentIndex : -1);
+                const shuffled = _smartShuffleOrder(rest, canAnchor ? currentIndex : -1);
                 shuffleOrder = canAnchor ? [currentIndex, ...shuffled] : shuffled;
             }
             shuffleOrderKey = key;
@@ -13060,6 +13122,9 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             shufflePlayedKeys.add(_ck);
             if (typeof _recordRecentCooldownKey === 'function') _recordRecentCooldownKey(_ck);
         }
+        if (typeof _recordRecentPlayedId === 'function' && t && t.id != null) {
+            _recordRecentPlayedId(t.id);
+        }
         shufflePlayedSet.add(idx);
         if (window._ytProgressTimer) {
             clearInterval(window._ytProgressTimer);
@@ -13730,6 +13795,15 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             }
             if (window.RolmoDiag) window.RolmoDiag.auditShuffle(fromAutoEnd ? 'next_auto_end' : 'next_skip');
             if (currentIndex >= 0) {
+                const curTrackObj = tracks[currentIndex];
+                if (curTrackObj && curTrackObj.id != null && typeof _recordTrackOutcome === 'function') {
+                    const elapsedSec = (audio && !isNaN(audio.currentTime)) ? audio.currentTime : 999;
+                    if (fromAutoEnd) {
+                        _recordTrackOutcome(curTrackObj.id, { isFullPlay: true });
+                    } else if (elapsedSec > 0 && elapsedSec < 10) {
+                        _recordTrackOutcome(curTrackObj.id, { isQuickSkip: true });
+                    }
+                }
                 shufflePlayedSet.add(currentIndex);
                 if (shuffleOrder && shuffleOrder.includes(currentIndex)) {
                     lastShuffleAnchor = currentIndex;
@@ -13983,6 +14057,8 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             const rawText = urlEl ? urlEl.value.trim() : '';
             if (!rawText) return;
             const importAsLiked = !!(document.getElementById('importAsLikedCheckbox')?.checked);
+            const plNameEl = document.getElementById('importPlaylistNameInput');
+            const customPlName = plNameEl ? plNameEl.value.trim() : '';
             const msg = document.getElementById('importStatusMsg');
             if (msg) msg.innerText = '⏳ Starting background import...';
             setSpotifyImportLocked(true);
@@ -13991,7 +14067,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 const res = await fetch('/api/import_url', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ urls: rawText, import_as_liked: importAsLiked })
+                    body: JSON.stringify({ urls: rawText, import_as_liked: importAsLiked, playlist_name: customPlName })
                 });
                 const data = await res.json();
                 if (!res.ok || data.status === 'error') {
@@ -14045,6 +14121,8 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                         if (statusBox) statusBox.innerText = status.message || `✅ Done! Added ${status.added} songs.`;
                         const urlEl = document.getElementById('spotifyUrlInput');
                         if (urlEl && !status.error) urlEl.value = '';
+                        const plNameEl = document.getElementById('importPlaylistNameInput');
+                        if (plNameEl && !status.error) plNameEl.value = '';
                         const minPill = document.getElementById('minimizedImportPill');
                         if (minPill) minPill.style.display = 'none';
                         setSpotifyImportLocked(false);
@@ -14062,7 +14140,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                             window._lastToastedImportJobId = dedupeJobKey;
                             if (status.error) {
                                 console.error('[Rolmo] Import failed:', status.error, status.message);
-                                showRetryToast('Import paused—couldn\'t reach Spotify. Tap to retry.', () => submitSpotifyImport());
+                                showRetryToast('Import paused—couldn\'t reach playlist source. Tap to retry.', () => submitSpotifyImport());
                             } else if (isImportMinimized || status.spotify_total > 0) {
                                 showToast(status.message || `Import complete (${status.imported_to_playlist ?? status.added} tracks)`, 'success');
                             }
