@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Sitemap: https://rolmo.run.place/sitemap.xml
+Sitemap: https://rolmo.vercel.app/sitemap.xml

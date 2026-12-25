@@ -6039,9 +6039,9 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 const ta = getAdded(a);
                 if (tb !== ta) return tb - ta;
                 if (scopeFilter && scopeFilter !== '__LIKED__' && scopeFilter !== '__LOCAL_FILES__') {
-                    const pb = getManualPos(b);
                     const pa = getManualPos(a);
-                    if (pb !== pa) return pb - pa;
+                    const pb = getManualPos(b);
+                    if (pa !== pb) return pa - pb;
                 }
                 return getTrackId(b) - getTrackId(a);
             });
@@ -6054,7 +6054,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 if (scopeFilter && scopeFilter !== '__LIKED__' && scopeFilter !== '__LOCAL_FILES__') {
                     const pa = getManualPos(a);
                     const pb = getManualPos(b);
-                    if (pa !== pb) return pa - pb;
+                    if (pb !== pa) return pb - pa;
                 }
                 return getTrackId(a) - getTrackId(b);
             });
@@ -9325,19 +9325,48 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             const loaderEl = document.getElementById('ddOnlineLoading');
 
             if (window._rolmoSearchAbort) { try { window._rolmoSearchAbort.abort(); } catch(_) {} }
-            window._rolmoSearchAbort = new AbortController();
-            const res = await fetch('/api/search?q=' + encodeURIComponent(query), { signal: window._rolmoSearchAbort.signal });
-            const data = await res.json();
+            const searchAbort = new AbortController();
+            window._rolmoSearchAbort = searchAbort;
+            const searchTimer = setTimeout(() => { try { searchAbort.abort(); } catch(_) {} }, 10000);
+            let data = null;
+            let searchErr = null;
+            try {
+                const res = await fetch('/api/search?q=' + encodeURIComponent(query), { signal: searchAbort.signal });
+                if (!res.ok) throw new Error('Search HTTP ' + res.status);
+                data = await res.json();
+            } catch (fetchErr) {
+                if (fetchErr && fetchErr.name === 'AbortError' && reqId !== _searchRequestId) {
+                    clearTimeout(searchTimer);
+                    return;
+                }
+                searchErr = fetchErr;
+            } finally {
+                clearTimeout(searchTimer);
+            }
 
             // Verify request is latest and query is still current
             if (reqId !== _searchRequestId) return;
             const input = document.getElementById('searchBox');
             if (!input || input.value.trim() !== query) return;
 
+            let rawOnline = (data && (data.online || data.results || data.tracks)) ? (data.online || data.results || data.tracks) : [];
+            if ((!rawOnline || rawOnline.length === 0) && window.pywebview && window.pywebview.api && typeof window.pywebview.api.search_online_local === 'function') {
+                try {
+                    const localRes = await window.pywebview.api.search_online_local(query, typeof currentMediaMode !== 'undefined' ? currentMediaMode : 'all');
+                    if (reqId !== _searchRequestId) return;
+                    if (!input || input.value.trim() !== query) return;
+                    if (localRes && Array.isArray(localRes.online) && localRes.online.length > 0) {
+                        rawOnline = localRes.online;
+                        searchErr = null;
+                    }
+                } catch(_) {}
+            }
+
             if (loaderEl) loaderEl.style.display = 'none';
             if (!listEl) return;
-
-            const rawOnline = (data && (data.online || data.results || data.tracks)) ? (data.online || data.results || data.tracks) : [];
+            if (searchErr && (!rawOnline || rawOnline.length === 0)) {
+                throw searchErr;
+            }
             const seenOnline = new Set();
             const onlineTracks = [];
             (rawOnline || []).forEach(item => {
@@ -9483,9 +9512,14 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 listEl.appendChild(row);
             });
         } catch(e) {
+            if (e && e.name === 'AbortError') return;
             console.error('[Rolmo] fetchOnlineSearchResults error:', e);
             const loaderEl = document.getElementById('ddOnlineLoading');
             if (loaderEl) loaderEl.style.display = 'none';
+            const listEl = document.getElementById('ddOnlineList');
+            if (listEl && reqId === _searchRequestId) {
+                listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted); padding:10px 14px;">Search failed right now. Please try again.</div>`;
+            }
         }
     }
 
@@ -9640,7 +9674,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                     }
                 }
                 _mutationVersion++;
-                await loadTracks();
+                await loadTracks({ forceDuringMutation: true, forceFull: true });
                 showToast(`Added "${item.title}" to ${isLiked ? 'Liked Songs' : chosenPlaylist}`);
             } else {
                 btn.disabled = false;
@@ -9809,7 +9843,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 btn.className = 'pill';
                 btn.style.cssText = 'color:var(--accent); border-color:var(--accent); font-size:11.5px; padding:4px 12px; cursor:default;';
                 btn.innerText = '✔ Added';
-                await loadTracks();
+                await loadTracks({ forceDuringMutation: true, forceFull: true });
                 buildSidebarPlaylists();
             } else {
                 btn.disabled = false;
@@ -12141,8 +12175,11 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
     function getPlaylistSortPref() {
         try {
             const key = getCurrentPlaylistSortKey();
-            const val = getUserPref(key) || getUserPref('sortOrder_global') || 'recent';
-            return val;
+            const perPl = getUserPref(key);
+            if (perPl) return perPl;
+            const globalVal = getUserPref('sortOrder_global');
+            if (globalVal && globalVal !== 'custom') return globalVal;
+            return 'recent';
         } catch(e) {
             return 'recent';
         }
@@ -12153,7 +12190,9 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             if (!val) return;
             const key = getCurrentPlaylistSortKey();
             setUserPref(key, val);
-            setUserPref('sortOrder_global', val);
+            if (val !== 'custom') {
+                setUserPref('sortOrder_global', val);
+            }
         } catch(e) {
             console.error('[Rolmo] savePlaylistSortPref error:', e);
         }
@@ -16310,30 +16349,43 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 _lastLocalMoveTimestamp = Date.now();
                 if (data.track && data.track.id) {
                     const canonPlName = String(data.playlist_name || playlistName || '').trim();
+                    const canonPlLower = canonPlName.toLowerCase();
                     const nowMs = Date.now();
+                    if (canonPlName && !data.already_in_playlist) {
+                        tracks.forEach(tr => {
+                            if (!tr || String(tr.id) === String(data.track.id)) return;
+                            if (tr.playlist_positions && typeof tr.playlist_positions === 'object') {
+                                for (const k of Object.keys(tr.playlist_positions)) {
+                                    if (String(k).trim().toLowerCase() === canonPlLower) {
+                                        tr.playlist_positions[k] = Number(tr.playlist_positions[k] || 0) + 1;
+                                    }
+                                }
+                            }
+                        });
+                    }
                     const exIdx = tracks.findIndex(t => String(t.id) === String(data.track.id));
                     if (exIdx >= 0) {
                         const prevPos = tracks[exIdx].playlist_positions && typeof tracks[exIdx].playlist_positions === 'object' ? tracks[exIdx].playlist_positions : {};
                         const nextPos = data.track.playlist_positions && typeof data.track.playlist_positions === 'object' ? data.track.playlist_positions : {};
                         const prevAdded = tracks[exIdx].playlist_added_at && typeof tracks[exIdx].playlist_added_at === 'object' ? tracks[exIdx].playlist_added_at : {};
-                        const nextAdded = data.track.playlist_added_at && typeof data.track.playlist_added_at === 'object' ? data.track.playlist_added_at : {};
+                        const nextAdded = data.track.playlist_added_at && typeof tracks[exIdx].playlist_added_at === 'object' ? data.track.playlist_added_at : {};
+                        const mergedPos = { ...prevPos, ...nextPos };
+                        if (canonPlName) mergedPos[canonPlName] = Number(data.position || mergedPos[canonPlName] || 1);
                         const mergedAdded = { ...prevAdded, ...nextAdded };
-                        if (canonPlName && !mergedAdded[canonPlName]) {
-                            mergedAdded[canonPlName] = nowMs;
-                        }
-                        tracks[exIdx] = { ...tracks[exIdx], ...data.track, playlist_positions: { ...prevPos, ...nextPos }, playlist_added_at: mergedAdded };
+                        if (canonPlName) mergedAdded[canonPlName] = nowMs;
+                        tracks[exIdx] = { ...tracks[exIdx], ...data.track, playlist_positions: mergedPos, playlist_added_at: mergedAdded };
                     } else {
+                        const nextPos = data.track.playlist_positions && typeof data.track.playlist_positions === 'object' ? { ...data.track.playlist_positions } : {};
+                        if (canonPlName) nextPos[canonPlName] = Number(data.position || nextPos[canonPlName] || 1);
                         const nextAdded = data.track.playlist_added_at && typeof data.track.playlist_added_at === 'object' ? { ...data.track.playlist_added_at } : {};
-                        if (canonPlName && !nextAdded[canonPlName]) {
-                            nextAdded[canonPlName] = nowMs;
-                        }
-                        tracks.push({ ...data.track, playlist_added_at: nextAdded });
+                        if (canonPlName) nextAdded[canonPlName] = nowMs;
+                        tracks.push({ ...data.track, playlist_positions: nextPos, playlist_added_at: nextAdded });
                     }
                 }
                 showToast(`Added to "${playlistName}"`);
                 buildSidebarPlaylists();
                 renderLibrary();
-                loadTracks().catch(() => {});
+                loadTracks({ forceDuringMutation: true, forceFull: true }).catch(() => {});
             } else {
                 console.error('[Rolmo] Add to playlist failed:', data);
                 showRetryToast("Couldn't add to playlist. Tap to retry.", () => addContextTrackToPlaylist(playlistName));
@@ -16539,9 +16591,6 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
         _mutationVersion++;
         _lastLocalMoveTimestamp = Date.now();
         _syncServerPositions(scope, playlistName, optimisticMap);
-        if (typeof savePlaylistSortPref === 'function') savePlaylistSortPref('custom');
-        const sortSelNow = document.getElementById('librarySortSelect');
-        if (sortSelNow) sortSelNow.value = 'custom';
         renderLibrary();
         if (typeof buildSidebarPlaylists === 'function') buildSidebarPlaylists();
 
@@ -16574,9 +16623,6 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 if (data.positions) {
                     _syncServerPositions(scope, playlistName, data.positions);
                 }
-                if (typeof savePlaylistSortPref === 'function') savePlaylistSortPref('custom');
-                const sortSelEl = document.getElementById('librarySortSelect');
-                if (sortSelEl) sortSelEl.value = 'custom';
                 if (nextSeq === _moveSeqByScope.get(scopeKey) && moveViewGen === (window._rolmoViewGen || 0)) {
                     renderLibrary();
                     if (typeof buildSidebarPlaylists === 'function') buildSidebarPlaylists();
