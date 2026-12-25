@@ -4160,7 +4160,6 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                                 <select class="sort-select" id="librarySortSelect" onchange="onSortChange(this.value)" style="padding:4px 8px; font-size:11.5px; height:30px;">
                                     <option value="recent" selected>Recently Added (Newest First)</option>
                                     <option value="order">Oldest First (Playlist Order)</option>
-                                    <option value="custom">Custom Order</option>
                                     <option value="title">Title (A–Z)</option>
                                     <option value="title-desc">Title (Z–A)</option>
                                     <option value="artist">Artist (A–Z)</option>
@@ -6022,17 +6021,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             return (isFinite(raw) && raw > 0) ? raw : 999999999;
         };
 
-        if (sortVal === 'custom') {
-            entries.sort((a, b) => {
-                const pa = getManualPos(a);
-                const pb = getManualPos(b);
-                if (pa !== pb) return pa - pb;
-                const ta = getAdded(a);
-                const tb = getAdded(b);
-                if (tb !== ta) return tb - ta;
-                return getTrackId(a) - getTrackId(b);
-            });
-        } else if (sortVal === 'recent') {
+        if (sortVal === 'recent' || sortVal === 'custom') {
             // Recently Added (Newest First): strictly descending by addedAtMs (most recent at #1)
             entries.sort((a, b) => {
                 const tb = getAdded(b);
@@ -9086,7 +9075,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             searchDebounceTimer = setTimeout(async () => {
                 await fetchOnlineSearchResults(q);
                 saveRecentSearch(q);
-            }, 280);
+            }, 240);
         } catch(e) {}
     }
 
@@ -9324,24 +9313,37 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             const listEl = document.getElementById('ddOnlineList');
             const loaderEl = document.getElementById('ddOnlineLoading');
 
-            if (window._rolmoSearchAbort) { try { window._rolmoSearchAbort.abort(); } catch(_) {} }
-            const searchAbort = new AbortController();
-            window._rolmoSearchAbort = searchAbort;
-            const searchTimer = setTimeout(() => { try { searchAbort.abort(); } catch(_) {} }, 10000);
+            window._rolmoSearchCache = window._rolmoSearchCache || new Map();
+            const cacheKey = query.toLowerCase();
+            const cachedEntry = window._rolmoSearchCache.get(cacheKey);
             let data = null;
             let searchErr = null;
-            try {
-                const res = await fetch('/api/search?q=' + encodeURIComponent(query), { signal: searchAbort.signal });
-                if (!res.ok) throw new Error('Search HTTP ' + res.status);
-                data = await res.json();
-            } catch (fetchErr) {
-                if (fetchErr && fetchErr.name === 'AbortError' && reqId !== _searchRequestId) {
+            if (cachedEntry && (Date.now() - cachedEntry.ts) < 60000) {
+                data = cachedEntry.data;
+            } else {
+                if (window._rolmoSearchAbort) { try { window._rolmoSearchAbort.abort(); } catch(_) {} }
+                const searchAbort = new AbortController();
+                window._rolmoSearchAbort = searchAbort;
+                const searchTimer = setTimeout(() => { try { searchAbort.abort(); } catch(_) {} }, 10000);
+                try {
+                    const res = await fetch('/api/search?q=' + encodeURIComponent(query), { signal: searchAbort.signal });
+                    if (!res.ok) throw new Error('Search HTTP ' + res.status);
+                    data = await res.json();
+                    if (data && Array.isArray(data.online) && data.online.length > 0) {
+                        window._rolmoSearchCache.set(cacheKey, { ts: Date.now(), data });
+                        if (window._rolmoSearchCache.size > 40) {
+                            window._rolmoSearchCache.delete(window._rolmoSearchCache.keys().next().value);
+                        }
+                    }
+                } catch (fetchErr) {
+                    if (fetchErr && fetchErr.name === 'AbortError' && reqId !== _searchRequestId) {
+                        clearTimeout(searchTimer);
+                        return;
+                    }
+                    searchErr = fetchErr;
+                } finally {
                     clearTimeout(searchTimer);
-                    return;
                 }
-                searchErr = fetchErr;
-            } finally {
-                clearTimeout(searchTimer);
             }
 
             // Verify request is latest and query is still current
@@ -12176,9 +12178,17 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
         try {
             const key = getCurrentPlaylistSortKey();
             const perPl = getUserPref(key);
-            if (perPl) return perPl;
+            if (perPl === 'custom') {
+                setUserPref(key, 'recent');
+            } else if (perPl) {
+                return perPl;
+            }
             const globalVal = getUserPref('sortOrder_global');
-            if (globalVal && globalVal !== 'custom') return globalVal;
+            if (globalVal === 'custom') {
+                setUserPref('sortOrder_global', 'recent');
+            } else if (globalVal) {
+                return globalVal;
+            }
             return 'recent';
         } catch(e) {
             return 'recent';
@@ -12188,11 +12198,10 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
     function savePlaylistSortPref(val) {
         try {
             if (!val) return;
+            const cleanVal = (val === 'custom') ? 'recent' : val;
             const key = getCurrentPlaylistSortKey();
-            setUserPref(key, val);
-            if (val !== 'custom') {
-                setUserPref('sortOrder_global', val);
-            }
+            setUserPref(key, cleanVal);
+            setUserPref('sortOrder_global', cleanVal);
         } catch(e) {
             console.error('[Rolmo] savePlaylistSortPref error:', e);
         }
@@ -12204,6 +12213,9 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             if (!sortSel) return;
             const pref = getPlaylistSortPref();
             sortSel.value = pref;
+            if (sortSel.value !== pref) {
+                sortSel.value = 'recent';
+            }
         } catch(e) {
             console.error('[Rolmo] restoreSortSelectForCurrentView error:', e);
         }
@@ -16586,11 +16598,27 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             const [item] = reordered.splice(fromIdx, 1);
             reordered.splice(Math.max(0, Math.min(reordered.length, canonicalTarget - 1)), 0, item);
         }
-        const optimisticMap = {};
-        reordered.forEach((t, idx) => { optimisticMap[String(t.id)] = idx + 1; });
+        const optimisticAddedMap = {};
+        const baseNowMs = Date.now();
+        reordered.forEach((t, idx) => {
+            optimisticMap[String(t.id)] = idx + 1;
+            optimisticAddedMap[String(t.id)] = baseNowMs - (idx * 1000);
+        });
         _mutationVersion++;
         _lastLocalMoveTimestamp = Date.now();
         _syncServerPositions(scope, playlistName, optimisticMap);
+        if (scope === 'playlist' && playlistName) {
+            const plLower = String(playlistName).trim().toLowerCase();
+            tracks.forEach(tr => {
+                const aa = optimisticAddedMap[String(tr.id)];
+                if (aa == null) return;
+                if (!tr.playlist_added_at || typeof tr.playlist_added_at !== 'object') tr.playlist_added_at = {};
+                for (const k of Object.keys(tr.playlist_added_at)) {
+                    if (String(k).trim().toLowerCase() === plLower) delete tr.playlist_added_at[k];
+                }
+                tr.playlist_added_at[playlistName] = aa;
+            });
+        }
         renderLibrary();
         if (typeof buildSidebarPlaylists === 'function') buildSidebarPlaylists();
 
@@ -16622,6 +16650,18 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 window._rolmoTracksEtag = '';
                 if (data.positions) {
                     _syncServerPositions(scope, playlistName, data.positions);
+                }
+                if (data.added_at_map && scope === 'playlist' && playlistName) {
+                    const plLower = String(playlistName).trim().toLowerCase();
+                    tracks.forEach(tr => {
+                        const aa = data.added_at_map[String(tr.id)];
+                        if (aa == null) return;
+                        if (!tr.playlist_added_at || typeof tr.playlist_added_at !== 'object') tr.playlist_added_at = {};
+                        for (const k of Object.keys(tr.playlist_added_at)) {
+                            if (String(k).trim().toLowerCase() === plLower) delete tr.playlist_added_at[k];
+                        }
+                        tr.playlist_added_at[playlistName] = Number(aa);
+                    });
                 }
                 if (nextSeq === _moveSeqByScope.get(scopeKey) && moveViewGen === (window._rolmoViewGen || 0)) {
                     renderLibrary();
@@ -16730,19 +16770,13 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 return;
             }
 
-            // Persist custom manual order directly from the rendered 1..N list so positions never jump or revert
-            if (sortVal !== 'custom') {
-                savePlaylistSortPref('custom');
-                if (sortSel) sortSel.value = 'custom';
-            }
-
             _executeSerializedMove({
                 trackToMove,
                 visualTarget: targetPos,
                 canonicalTarget: targetPos,
                 scope,
                 playlistName,
-                sortVal: 'custom',
+                sortVal: 'recent',
                 canonicalList: visualList
             });
         } catch(err) {
