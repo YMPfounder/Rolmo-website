@@ -167,7 +167,7 @@
       background: color-mix(in srgb, var(--surface) 82%, transparent);
       border: 1px solid var(--line);
       backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
       transition: background-color 0.7s ease, border-color 0.35s ease, transform 0.2s ease, box-shadow 0.35s ease;
     }
 
@@ -369,7 +369,7 @@
        1. STICKY HEADER & NAVIGATION
        ========================================================================= -->
   <header class="sticky top-0 z-40 border-b backdrop-blur-xl transition-colors duration-[1200ms] ease-in-out"
-          style="background: var(--bg); background: color-mix(in srgb, var(--bg) 84%, transparent); -webkit-backdrop-filter: blur(20px); border-color: var(--line);">
+          style="background: var(--bg); background: color-mix(in srgb, var(--bg) 84%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-color: var(--line);">
     <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
       <!-- Official Rolmo Logo (Logo-Only Branding) -->
       <a href="#top" aria-label="Rolmo home" class="group flex items-center focus:outline-none">
