@@ -17,6 +17,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="/rolmo_logo.png">
 <title>Rolmo</title>
+<script src="/client_audio_engine.js"></script>
 <style>
     :root {
         --bg-main: #020604;
@@ -5176,17 +5177,49 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 <button class="ctrl-btn" onclick="closeImportModal()" title="Close" style="font-size:15px; width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; border-radius:6px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08); color:var(--text-muted); cursor:pointer;">✕</button>
             </div>
         </div>
-        <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
-            Paste any playlist link (YouTube, JioSaavn, or music link) or a plain Song - Artist list (one per line) in exact 1→N order.
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+            Import from a Spotify, YouTube / YouTube Music, or JioSaavn playlist link, or paste/upload a Song list or CSV in exact 1→N order.
         </p>
-        <label style="font-size:12px; font-weight:600;">Option 1: Playlist URL(s) or Song - Artist List</label>
-        <textarea id="spotifyUrlInput" class="modal-input" rows="3" placeholder="https://youtube.com/playlist?list=... or Song - Artist (one per line)"></textarea>
-        <input type="text" id="importPlaylistNameInput" class="modal-input" style="margin-bottom:10px;" placeholder="Playlist name (optional, for pasted song lists)">
+        <div style="display:flex; gap:6px; margin-bottom:12px; background:rgba(255,255,255,0.04); padding:4px; border-radius:10px; border:1px solid rgba(255,255,255,0.07);">
+            <button type="button" id="importTabBtnLink" onclick="switchImportTab('link')" style="flex:1; padding:7px 10px; border-radius:7px; border:none; cursor:pointer; font-size:12px; font-weight:600; background:var(--accent); color:#04130b; transition:all 0.15s;">From Link</button>
+            <button type="button" id="importTabBtnText" onclick="switchImportTab('text')" style="flex:1; padding:7px 10px; border-radius:7px; border:none; cursor:pointer; font-size:12px; font-weight:600; background:transparent; color:var(--text-muted); transition:all 0.15s;">From Text / CSV</button>
+        </div>
+        <div id="importTabPanelLink">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <label style="font-size:12px; font-weight:600;">Playlist URL (Spotify, YouTube / YT Music, JioSaavn)</label>
+                <span id="importSourceBadge" style="display:none; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:rgba(0,230,118,0.14); color:var(--accent); border:1px solid rgba(0,230,118,0.3);"></span>
+            </div>
+            <input type="text" id="spotifyUrlInput" class="modal-input" style="margin-bottom:10px;" placeholder="https://open.spotify.com/playlist/... or youtube.com/playlist?list=... or jiosaavn.com/..." oninput="onImportLinkInputChange()">
+        </div>
+        <div id="importTabPanelText" style="display:none;">
+            <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Paste Song Name - Artist (one per line) or upload .CSV</label>
+            <p style="font-size:11px; color:var(--text-muted); margin:0 0 8px 0;">Works with exports from Amazon Music, Apple Music, TuneMyMusic, Exportify, or one 'Song - Artist' per line.</p>
+            <textarea id="importTextInput" class="modal-input" rows="4" style="margin-bottom:8px;" placeholder="Blinding Lights - The Weeknd&#10;Levitating - Dua Lipa"></textarea>
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                <input type="file" id="importCsvFileInput" accept=".csv,.txt" style="display:none;" onchange="handleImportCsvFile(this)">
+                <button type="button" class="btn-outline" style="padding:6px 12px; font-size:12px;" onclick="document.getElementById('importCsvFileInput').click()">📄 Upload .CSV / .TXT</button>
+                <span id="importCsvFileName" style="font-size:11.5px; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+            </div>
+        </div>
+        <div id="importInlineNotice" style="display:none; margin-bottom:10px; padding:10px 12px; border-radius:10px; background:rgba(255,193,7,0.10); border:1px solid rgba(255,193,7,0.30); font-size:12px; color:#ffe082; line-height:1.45;">
+            <div id="importInlineNoticeText"></div>
+            <button type="button" id="importSwitchToCsvBtn" onclick="switchImportTab('text')" style="display:none; margin-top:8px; padding:5px 10px; border-radius:7px; border:1px solid rgba(0,230,118,0.45); background:rgba(0,230,118,0.15); color:var(--accent); font-size:11.5px; font-weight:600; cursor:pointer;">Switch to Text / CSV Import</button>
+        </div>
+        <input type="text" id="importPlaylistNameInput" class="modal-input" style="margin-bottom:10px;" placeholder="Playlist name (optional)">
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px; cursor:pointer;">
             <input type="checkbox" id="importAsLikedCheckbox" style="accent-color:var(--accent); width:16px; height:16px; cursor:pointer;">
             <label for="importAsLikedCheckbox" style="font-size:12.5px; color:#fff; cursor:pointer; user-select:none;">Import directly to Liked Songs</label>
         </div>
-        <button id="spotifyImportSubmitBtn" class="btn-primary" style="width:100%; justify-content:center; margin-bottom:14px;" onclick="submitSpotifyImport()">Import in Exact Order</button>
+        <button id="spotifyImportSubmitBtn" class="btn-primary" style="width:100%; justify-content:center; margin-bottom:10px;" onclick="submitSpotifyImport()">Import in Exact Order</button>
+        <div id="importProgressWrap" style="display:none; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:var(--text-muted); margin-bottom:5px;">
+                <span id="importProgressLabel">Importing 0 / 0 songs...</span>
+                <span id="importProgressPct">0%</span>
+            </div>
+            <div style="width:100%; height:6px; background:rgba(255,255,255,0.08); border-radius:999px; overflow:hidden;">
+                <div id="importProgressBar" style="width:0%; height:100%; background:var(--accent); border-radius:999px; transition:width 0.2s ease;"></div>
+            </div>
+        </div>
 
         <label style="font-size:12px; font-weight:600;">Option 2: Scan Local Music Folder</label>
         <input type="text" id="folderPathInput" class="modal-input" placeholder="e.g. Music folder path">
@@ -8076,9 +8109,10 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             const curPos = (audio && isFinite(audio.currentTime) && audio.currentTime > 1)
                 ? audio.currentTime
                 : Number(window._rolmoPausedPositionSec || 0);
-            if (_ympWdTrackRetries < 1) {
+            const maxRetries = (window.ClientAudioEngine && ct && window.ClientAudioEngine.hasHealthyFallback(ct)) ? 3 : 1;
+            if (_ympWdTrackRetries < maxRetries) {
                 _ympWdTrackRetries++;
-                const backoffMs = 1200;
+                const backoffMs = (window.ClientAudioEngine && ct) ? 350 : 1200;
                 console.warn(`[Rolmo Watchdog] ${reason} — retrying track #${idx} (attempt ${_ympWdTrackRetries}) at ${curPos.toFixed(1)}s`);
                 _ympWdRecoverTimer = setTimeout(() => {
                     _ympWdRecoverTimer = null;
@@ -8086,6 +8120,9 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                         if (ct && curPos > 1) {
                             window._pendingRestoreTrackId = String(ct.id || '');
                             window._pendingRestorePosSec = curPos;
+                        }
+                        if (window.ClientAudioEngine && ct) {
+                            window.ClientAudioEngine.reportStreamError(ct);
                         }
                         playTrack(idx, false, true, true);
                     }
@@ -8161,6 +8198,9 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             if (typeof currentIndex !== 'undefined' && currentIndex !== _ympWdLastIdx) {
                 _ympWdLastIdx = currentIndex;
                 _ympWdTrackRetries = 0;
+            }
+            if (window.ClientAudioEngine && typeof tracks !== 'undefined' && currentIndex >= 0 && tracks[currentIndex]) {
+                window.ClientAudioEngine.clearTrackFailures(tracks[currentIndex]);
             }
         });
 
@@ -9326,9 +9366,13 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 window._rolmoSearchAbort = searchAbort;
                 const searchTimer = setTimeout(() => { try { searchAbort.abort(); } catch(_) {} }, 10000);
                 try {
-                    const res = await fetch('/api/search?q=' + encodeURIComponent(query), { signal: searchAbort.signal });
-                    if (!res.ok) throw new Error('Search HTTP ' + res.status);
-                    data = await res.json();
+                    if (window.ClientAudioEngine && typeof window.ClientAudioEngine.search === 'function') {
+                        data = await window.ClientAudioEngine.search(query, { signal: searchAbort.signal, allowBackendFallback: true });
+                    } else {
+                        const res = await fetch('/api/search?q=' + encodeURIComponent(query), { signal: searchAbort.signal });
+                        if (!res.ok) throw new Error('Search HTTP ' + res.status);
+                        data = await res.json();
+                    }
                     if (data && Array.isArray(data.online) && data.online.length > 0) {
                         window._rolmoSearchCache.set(cacheKey, { ts: Date.now(), data });
                         if (window._rolmoSearchCache.size > 40) {
@@ -9724,7 +9768,8 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                     artist: item.artist,
                     album: targetAlbum,
                     duration: item.duration || '--:--',
-                    cover_url: item.cover_url || ''
+                    cover_url: item.cover_url || '',
+                    video_id: item.video_id || ''
                 })
             });
             const data = await res.json();
@@ -9733,6 +9778,9 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                 buildSidebarPlaylists();
                 const newIdx = tracks.findIndex(t => t.id === data.id || ((t.title||'').toLowerCase() === (item.title||'').toLowerCase() && (t.artist||'').toLowerCase() === (item.artist||'').toLowerCase()));
                 if (newIdx !== -1) {
+                    if (item.video_id && !tracks[newIdx].video_id) {
+                        tracks[newIdx].video_id = item.video_id;
+                    }
                     playbackContextTracks = [newIdx];
                     window._rolmoRadioSeedActive = true;
                     shuffleOrderKey = '';
@@ -13495,6 +13543,19 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                         }
                     } catch(_) {}
                 }
+                if (_diagAudioSource === 'backend_stream' && window.ClientAudioEngine && typeof window.ClientAudioEngine.resolveAudioStream === 'function') {
+                    try {
+                        if (isRetry && typeof window.ClientAudioEngine.reportStreamError === 'function') {
+                            window.ClientAudioEngine.reportStreamError(targetTrack);
+                        }
+                        const clientStream = await window.ClientAudioEngine.resolveAudioStream(targetTrack, { bypassCache: Boolean(isRetry) });
+                        if (thisRequestId !== currentPlayRequestId) return;
+                        if (clientStream && clientStream.url) {
+                            streamSrc = clientStream.url;
+                            _diagAudioSource = 'client_' + (clientStream.source || 'piped');
+                        }
+                    } catch(_) {}
+                }
                 if (_diagAudioSource === 'backend_stream' && !isRetry && typeof resolveClientJioSaavn === 'function') {
                     const directUrl = await resolveClientJioSaavn(targetTrack, Boolean(isRetry));
                     if (thisRequestId !== currentPlayRequestId) return;
@@ -14357,6 +14418,138 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
     let _importPollGeneration = 0;
     let _isPollingImportStatus = false;
     let _isSpotifyImportRunning = false;
+    let _activeImportTab = 'link';
+
+    function _showImportInlineNotice(text, showSwitchBtn) {
+        const box = document.getElementById('importInlineNotice');
+        const txt = document.getElementById('importInlineNoticeText');
+        const swBtn = document.getElementById('importSwitchToCsvBtn');
+        if (!box || !txt) return;
+        if (!text) {
+            box.style.display = 'none';
+            txt.textContent = '';
+            if (swBtn) swBtn.style.display = 'none';
+            return;
+        }
+        txt.textContent = text;
+        if (swBtn) swBtn.style.display = showSwitchBtn ? 'inline-block' : 'none';
+        box.style.display = 'block';
+    }
+
+    function _formatImportErr(err, statusCode, ctx) {
+        if (window.ClientAudioEngine && typeof window.ClientAudioEngine.formatImportError === 'function') {
+            return window.ClientAudioEngine.formatImportError(err, statusCode, ctx);
+        }
+        return "Couldn't import right now. Please check the link or try again in a moment.";
+    }
+
+    function switchImportTab(tab) {
+        _activeImportTab = (tab === 'text') ? 'text' : 'link';
+        const linkBtn = document.getElementById('importTabBtnLink');
+        const textBtn = document.getElementById('importTabBtnText');
+        const linkPanel = document.getElementById('importTabPanelLink');
+        const textPanel = document.getElementById('importTabPanelText');
+        if (linkPanel) linkPanel.style.display = _activeImportTab === 'link' ? 'block' : 'none';
+        if (textPanel) textPanel.style.display = _activeImportTab === 'text' ? 'block' : 'none';
+        if (linkBtn) {
+            linkBtn.style.background = _activeImportTab === 'link' ? 'var(--accent)' : 'transparent';
+            linkBtn.style.color = _activeImportTab === 'link' ? '#04130b' : 'var(--text-muted)';
+        }
+        if (textBtn) {
+            textBtn.style.background = _activeImportTab === 'text' ? 'var(--accent)' : 'transparent';
+            textBtn.style.color = _activeImportTab === 'text' ? '#04130b' : 'var(--text-muted)';
+        }
+        _showImportInlineNotice('', false);
+        const msg = document.getElementById('importStatusMsg');
+        if (msg) msg.innerText = '';
+    }
+
+    function onImportLinkInputChange() {
+        const urlEl = document.getElementById('spotifyUrlInput');
+        const badge = document.getElementById('importSourceBadge');
+        if (!urlEl || !badge) return;
+        const val = urlEl.value.trim();
+        if (!val || !window.ClientAudioEngine || typeof window.ClientAudioEngine.detectUrlType !== 'function') {
+            badge.style.display = 'none';
+            _showImportInlineNotice('', false);
+            return;
+        }
+        const kind = window.ClientAudioEngine.detectUrlType(val);
+        const labels = { spotify: 'Spotify', youtube: 'YouTube / YT Music', jiosaavn: 'JioSaavn' };
+        if (labels[kind]) {
+            badge.textContent = labels[kind];
+            badge.style.background = 'rgba(0,230,118,0.14)';
+            badge.style.color = 'var(--accent)';
+            badge.style.borderColor = 'rgba(0,230,118,0.3)';
+            badge.style.display = 'inline-block';
+            _showImportInlineNotice('', false);
+        } else if (kind !== 'unknown') {
+            const pName = window.ClientAudioEngine.getPlatformDisplayName(kind);
+            badge.textContent = pName + ' • Use CSV';
+            badge.style.background = 'rgba(255,193,7,0.14)';
+            badge.style.color = '#ffe082';
+            badge.style.borderColor = 'rgba(255,193,7,0.35)';
+            badge.style.display = 'inline-block';
+            _showImportInlineNotice(_formatImportErr(null, 0, { errorCode: 'unsupported_platform', platform: kind }), true);
+        } else {
+            badge.style.display = 'none';
+            _showImportInlineNotice('', false);
+        }
+    }
+
+    function handleImportCsvFile(inputEl) {
+        const file = inputEl && inputEl.files && inputEl.files[0];
+        if (!file) return;
+        const msg = document.getElementById('importStatusMsg');
+        const lowerName = String(file.name || '').toLowerCase();
+        if (!lowerName.endsWith('.csv') && !lowerName.endsWith('.txt')) {
+            inputEl.value = '';
+            const nameEl = document.getElementById('importCsvFileName');
+            if (nameEl) nameEl.textContent = '';
+            if (msg) msg.innerText = '⚠️ ' + _formatImportErr(null, 0, { errorCode: 'invalid_file_type' });
+            return;
+        }
+        const nameEl = document.getElementById('importCsvFileName');
+        if (nameEl) nameEl.textContent = file.name;
+        const plNameEl = document.getElementById('importPlaylistNameInput');
+        if (plNameEl && !plNameEl.value.trim()) {
+            plNameEl.value = file.name.replace(/\.(csv|txt)$/i, '').replace(/[_-]+/g, ' ').trim();
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+            const content = String(reader.result || '');
+            const textEl = document.getElementById('importTextInput');
+            if (textEl) textEl.value = content;
+            if (!content.trim() && msg) {
+                msg.innerText = '⚠️ ' + _formatImportErr(null, 0, { errorCode: 'empty_text_input' });
+            } else if (msg) {
+                msg.innerText = '';
+            }
+        };
+        reader.onerror = () => {
+            if (msg) msg.innerText = '⚠️ ' + _formatImportErr(null, 0, { errorCode: 'no_tracks_parsed' });
+        };
+        reader.readAsText(file);
+    }
+
+    function updateImportProgress(current, total, customLabel) {
+        const wrap = document.getElementById('importProgressWrap');
+        const bar = document.getElementById('importProgressBar');
+        const label = document.getElementById('importProgressLabel');
+        const pctEl = document.getElementById('importProgressPct');
+        if (!wrap) return;
+        if (!total || total <= 0) {
+            wrap.style.display = 'none';
+            return;
+        }
+        wrap.style.display = 'block';
+        const pct = Math.max(0, Math.min(100, Math.round((current / total) * 100)));
+        if (bar) bar.style.width = pct + '%';
+        if (pctEl) pctEl.textContent = pct + '%';
+        if (label) label.textContent = customLabel || `Importing ${current} / ${total} songs...`;
+        const minText = document.getElementById('minimizedImportText');
+        if (minText) minText.innerText = customLabel || `Importing ${current}/${total}`;
+    }
 
     function setSpotifyImportLocked(locked) {
         _isSpotifyImportRunning = !!locked;
@@ -14366,6 +14559,12 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             urlEl.readOnly = !!locked;
             urlEl.style.opacity = locked ? '0.6' : '';
             urlEl.style.cursor = locked ? 'not-allowed' : '';
+        }
+        const txtEl = document.getElementById('importTextInput');
+        if (txtEl) {
+            txtEl.disabled = !!locked;
+            txtEl.readOnly = !!locked;
+            txtEl.style.opacity = locked ? '0.6' : '';
         }
         const chkEl = document.getElementById('importAsLikedCheckbox');
         if (chkEl) chkEl.disabled = !!locked;
@@ -14378,16 +14577,157 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
         }
     }
 
+    async function _saveImportedTracksSequentially(items, playlistName, importAsLiked) {
+        let addedCount = 0;
+        const total = items.length;
+        for (let i = 0; i < total; i++) {
+            const tr = items[i];
+            if (!tr || !tr.title) continue;
+            updateImportProgress(i + 1, total, `Importing ${i + 1} / ${total} songs...`);
+            try {
+                const res = await fetch('/api/track/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title: tr.title,
+                        artist: tr.artist || '',
+                        album: playlistName || '',
+                        duration: tr.duration || '--:--',
+                        duration_sec: tr.duration_sec || 0,
+                        cover_url: tr.cover_url || '',
+                        video_id: tr.video_id || '',
+                        is_liked: !!importAsLiked
+                    })
+                });
+                const data = await res.json();
+                if (res.ok && (data.status === 'ok' || data.id || (data.track && data.track.id))) {
+                    addedCount++;
+                }
+            } catch (_) {}
+        }
+        return addedCount;
+    }
+
     async function submitSpotifyImport() {
         if (_isSpotifyImportRunning) return;
         try {
-            const urlEl = document.getElementById('spotifyUrlInput');
-            const rawText = urlEl ? urlEl.value.trim() : '';
-            if (!rawText) return;
             const importAsLiked = !!(document.getElementById('importAsLikedCheckbox')?.checked);
             const plNameEl = document.getElementById('importPlaylistNameInput');
             const customPlName = plNameEl ? plNameEl.value.trim() : '';
             const msg = document.getElementById('importStatusMsg');
+
+            if (_activeImportTab === 'text') {
+                const textEl = document.getElementById('importTextInput');
+                const rawListText = textEl ? textEl.value.trim() : '';
+                if (!rawListText) {
+                    if (msg) msg.innerText = '⚠️ ' + _formatImportErr(null, 0, { errorCode: 'empty_text_input' });
+                    return;
+                }
+                if (!window.ClientAudioEngine || typeof window.ClientAudioEngine.parseTextOrCsv !== 'function') {
+                    if (msg) msg.innerText = '⚠️ Audio engine is still loading. Please try again in a moment.';
+                    return;
+                }
+                const parsedItems = window.ClientAudioEngine.parseTextOrCsv(rawListText);
+                if (!parsedItems.length) {
+                    if (msg) msg.innerText = '⚠️ ' + _formatImportErr(null, 0, { errorCode: 'no_tracks_parsed' });
+                    return;
+                }
+                setSpotifyImportLocked(true);
+                if (msg) msg.innerText = `⏳ Resolving ${parsedItems.length} songs...`;
+                updateImportProgress(0, parsedItems.length, `Resolving 0 / ${parsedItems.length} songs...`);
+
+                const resolvedItems = await window.ClientAudioEngine.batchResolveTracks(parsedItems, {
+                    concurrency: 3,
+                    onProgress: ({ completed, total }) => {
+                        updateImportProgress(completed, total, `Resolving ${completed} / ${total} songs...`);
+                    }
+                });
+                const addedCount = await _saveImportedTracksSequentially(resolvedItems, customPlName, importAsLiked);
+                const unmatchedOrFailed = Math.max(0, parsedItems.length - addedCount);
+                if (addedCount === 0) {
+                    if (msg) msg.innerText = '⚠️ ' + _formatImportErr(null, 0, { errorCode: 'service_busy' });
+                    setSpotifyImportLocked(false);
+                    updateImportProgress(0, 0);
+                    return;
+                }
+                if (unmatchedOrFailed > 0) {
+                    const summary = `Imported ${addedCount} of ${parsedItems.length} songs. ${unmatchedOrFailed} song${unmatchedOrFailed === 1 ? '' : 's'} couldn't be matched.`;
+                    if (msg) msg.innerText = '⚠️ ' + summary;
+                    if (typeof showToast === 'function') showToast(summary);
+                } else {
+                    if (msg) msg.innerText = `✅ Done! Added ${addedCount} songs in exact order.`;
+                    if (typeof showToast === 'function') showToast(`Imported ${addedCount} songs`, 'success');
+                }
+                if (textEl) textEl.value = '';
+                if (plNameEl) plNameEl.value = '';
+                const csvNameEl = document.getElementById('importCsvFileName');
+                if (csvNameEl) csvNameEl.textContent = '';
+                setSpotifyImportLocked(false);
+                updateImportProgress(0, 0);
+                if (typeof scheduleLibraryRefresh === 'function') {
+                    scheduleLibraryRefresh({ reason: 'import_done', withHome: true });
+                } else if (typeof loadTracks === 'function') {
+                    await loadTracks();
+                }
+                if (unmatchedOrFailed === 0) {
+                    setTimeout(closeImportModal, 1200);
+                }
+                return;
+            }
+
+            const urlEl = document.getElementById('spotifyUrlInput');
+            const rawText = urlEl ? urlEl.value.trim() : '';
+            if (!rawText) {
+                if (msg) msg.innerText = '⚠️ ' + _formatImportErr(null, 0, { errorCode: 'invalid_url' });
+                return;
+            }
+
+            let detectedKind = 'unknown';
+            if (window.ClientAudioEngine && typeof window.ClientAudioEngine.detectUrlType === 'function') {
+                detectedKind = window.ClientAudioEngine.detectUrlType(rawText);
+            }
+            if (detectedKind !== 'spotify' && detectedKind !== 'youtube' && detectedKind !== 'jiosaavn') {
+                if (detectedKind !== 'unknown') {
+                    const friendly = _formatImportErr(null, 0, { errorCode: 'unsupported_platform', platform: detectedKind });
+                    _showImportInlineNotice(friendly, true);
+                    if (msg) msg.innerText = '';
+                } else {
+                    if (msg) msg.innerText = '⚠️ ' + _formatImportErr(null, 0, { errorCode: 'invalid_url' });
+                }
+                return;
+            }
+
+            // Client-side YouTube / YT Music playlist extraction via Piped/Invidious first, backend yt-dlp fallback
+            if (detectedKind === 'youtube' && !rawText.includes('\n')) {
+                setSpotifyImportLocked(true);
+                if (msg) msg.innerText = '⏳ Extracting YouTube playlist...';
+                updateImportProgress(0, 1, 'Extracting playlist...');
+                try {
+                    const ytRes = await window.ClientAudioEngine.extractYouTubePlaylist(rawText);
+                    if (ytRes && Array.isArray(ytRes.tracks) && ytRes.tracks.length > 0) {
+                        const targetPl = customPlName || ytRes.playlistName || '';
+                        const addedCount = await _saveImportedTracksSequentially(ytRes.tracks, targetPl, importAsLiked);
+                        if (msg) msg.innerText = `✅ Done! Added ${addedCount} songs from ${ytRes.source}.`;
+                        if (urlEl) urlEl.value = '';
+                        if (plNameEl) plNameEl.value = '';
+                        onImportLinkInputChange();
+                        setSpotifyImportLocked(false);
+                        updateImportProgress(0, 0);
+                        if (typeof scheduleLibraryRefresh === 'function') {
+                            scheduleLibraryRefresh({ reason: 'import_done', withHome: true });
+                        } else if (typeof loadTracks === 'function') {
+                            await loadTracks();
+                        }
+                        if (typeof showToast === 'function') showToast(`Imported ${addedCount} songs`, 'success');
+                        setTimeout(closeImportModal, 1200);
+                        return;
+                    }
+                } catch (_) {}
+                // Fall through silently to backend /api/import_url (yt-dlp --flat-playlist)
+                setSpotifyImportLocked(false);
+                updateImportProgress(0, 0);
+            }
+
             if (msg) msg.innerText = '⏳ Starting background import...';
             setSpotifyImportLocked(true);
 
@@ -14397,23 +14737,30 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({ urls: rawText, import_as_liked: importAsLiked, playlist_name: customPlName })
                 });
-                const data = await res.json();
+                let data = {};
+                try { data = await res.json(); } catch (_) {}
                 if (!res.ok || data.status === 'error') {
-                    if (msg) msg.innerText = `⚠️ ${data.message || 'Failed to start import.'}`;
+                    const friendly = _formatImportErr(data, res.status, { errorCode: data.error_code, platform: data.platform });
+                    if (data && data.error_code === 'unsupported_platform') {
+                        _showImportInlineNotice(friendly, true);
+                        if (msg) msg.innerText = '';
+                    } else {
+                        if (msg) msg.innerText = `⚠️ ${friendly}`;
+                    }
                     setSpotifyImportLocked(false);
                     return;
                 }
                 if (data.status === 'busy') {
-                    if (msg) msg.innerText = `⚠️ ${data.message || 'Import already running.'}`;
-                    // Keep input locked and attach poller to the active import
+                    if (msg) msg.innerText = '⏳ An import is already running. Showing live progress...';
                 } else {
                     if (msg) msg.innerText = '⏳ ' + (data.message || 'Import started in background!');
                 }
             } catch (e) {
                 console.error('[Rolmo] Import start failed:', e);
-                if (msg) msg.innerText = 'No connection right now. Try again in a moment.';
+                const friendly = _formatImportErr(e, 0, {});
+                if (msg) msg.innerText = '⚠️ ' + friendly;
                 setSpotifyImportLocked(false);
-                showRetryToast('No connection right now. Try again in a moment.', () => submitSpotifyImport());
+                showRetryToast(friendly, () => submitSpotifyImport());
                 return;
             }
 
@@ -14446,7 +14793,14 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                             importPollInterval = null;
                         }
                         const statusBox = document.getElementById('importStatusMsg');
-                        if (statusBox) statusBox.innerText = status.message || `✅ Done! Added ${status.added} songs.`;
+                        updateImportProgress(0, 0);
+                        if (statusBox) {
+                            if (status.error) {
+                                statusBox.innerText = '⚠️ ' + _formatImportErr(status.message || status.error, 0, { errorCode: status.error_code });
+                            } else {
+                                statusBox.innerText = status.message || `✅ Done! Added ${status.added} songs.`;
+                            }
+                        }
                         const urlEl = document.getElementById('spotifyUrlInput');
                         if (urlEl && !status.error) urlEl.value = '';
                         const plNameEl = document.getElementById('importPlaylistNameInput');
@@ -14481,8 +14835,7 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
                         const statusBox = document.getElementById('importStatusMsg');
                         const statusStr = `Importing... ${percent}% (${status.current}/${status.total} songs, Added: ${status.added})`;
                         if (statusBox) statusBox.innerText = statusStr;
-                        const minText = document.getElementById('minimizedImportText');
-                        if (minText) minText.innerText = `Importing... ${status.current}/${status.total}`;
+                        updateImportProgress(status.current, status.total, `Importing ${status.current} / ${status.total} songs...`);
                     } else if (status.message) {
                         const statusBox = document.getElementById('importStatusMsg');
                         if (statusBox) statusBox.innerText = status.message;
@@ -17703,8 +18056,13 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
             setTimeout(async () => {
                 for (const bt of _needsDurBackfill) {
                     try {
-                        const r = await fetch('/api/search?q=' + encodeURIComponent(`${bt.title} ${bt.artist || ''}`.trim()));
-                        const d = await r.json();
+                        let d = null;
+                        if (window.ClientAudioEngine && typeof window.ClientAudioEngine.search === 'function') {
+                            d = await window.ClientAudioEngine.search(`${bt.title} ${bt.artist || ''}`.trim(), { allowBackendFallback: true });
+                        } else {
+                            const r = await fetch('/api/search?q=' + encodeURIComponent(`${bt.title} ${bt.artist || ''}`.trim()));
+                            d = await r.json();
+                        }
                         const hit = (d && Array.isArray(d.online)) ? d.online.find(x => x && x.duration && x.duration !== '--:--') : null;
                         if (hit && hit.duration) {
                             bt.duration = hit.duration;
@@ -18501,8 +18859,13 @@ input[type="number"] { color-scheme: dark; -moz-appearance: textfield; appearanc
         mobSearchDebounce = setTimeout(async () => {
             try {
                 window._rolmoMobSearchAbort = new AbortController();
-                const res = await fetch('/api/search?q=' + encodeURIComponent(q), { signal: window._rolmoMobSearchAbort.signal });
-                const data = await res.json();
+                let data = null;
+                if (window.ClientAudioEngine && typeof window.ClientAudioEngine.search === 'function') {
+                    data = await window.ClientAudioEngine.search(q, { signal: window._rolmoMobSearchAbort.signal, allowBackendFallback: true });
+                } else {
+                    const res = await fetch('/api/search?q=' + encodeURIComponent(q), { signal: window._rolmoMobSearchAbort.signal });
+                    data = await res.json();
+                }
                 if (reqId !== mobLastSearchReqId || mobState.searchQuery.trim() !== q) return;
                 mobState.onlineSearchResults = (data && Array.isArray(data.online)) ? data.online : [];
                 mobState.onlineSearchLoading = false;

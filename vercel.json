@@ -9,7 +9,7 @@
       "destination": "/player/index.html"
     },
     {
-      "source": "/((?!sitemap\\.xml$|robots\\.txt$|manifest\\.json$|config\\.json$|config\\.js$|rolmo_logo\\.png$|favicon\\.ico$).*)",
+      "source": "/((?!sitemap\\.xml$|robots\\.txt$|manifest\\.json$|config\\.json$|config\\.js$|client_audio_engine\\.js$|rolmo_logo\\.png$|favicon\\.ico$).*)",
       "destination": "/index.html"
     }
   ],
@@ -55,6 +55,15 @@
     },
     {
       "source": "/config.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/client_audio_engine.js",
       "headers": [
         {
           "key": "Cache-Control",
